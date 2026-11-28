@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f8ef" />
+  <title>교실 소음 좀 줄이자</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
+
+    :root {
+      color-scheme: light;
+      --ink: #243b37;
+      --muted: #687c73;
+      --green: #3c8069;
+      --green-dark: #28634f;
+      --mint: #dceee2;
+      --cream: #f6f8ef;
+      --yellow: #f4c85d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Gowun Dodum', 'Malgun Gothic', sans-serif;
+    }
+    button { font: inherit; }
+    .page {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 83% 8%, rgba(218, 239, 222, .7), transparent 31%),
+        radial-gradient(ellipse at 10% 92%, rgba(255, 231, 168, .23), transparent 25%),
+        var(--cream);
+    }
+    .page::before, .page::after {
+      content: '';
+      position: absolute;
+      border: 1px solid rgba(60,128,105,.09);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .page::before { width: 560px; height: 560px; top: -350px; left: -240px; }
+    .page::after { width: 760px; height: 760px; right: -520px; bottom: -530px; }
+    header, main, footer { width: min(1160px, calc(100% - 64px)); margin-inline: auto; position: relative; z-index: 1; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 31px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: -.04em; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; place-items: center;
+      border-radius: 13px; background: #e3f0e4; color: var(--green);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-family: 'Jua', sans-serif; font-size: 18px; }
+    .class-label {
+      display: flex; align-items: center; gap: 8px; padding: 9px 14px;
+      border: 1px solid #e5e9dc; border-radius: 999px; background: rgba(255,255,255,.62);
+      color: #62756b; font-size: 13px;
+    }
+    .class-label span { width: 7px; height: 7px; border-radius: 99px; background: #82b78f; box-shadow: 0 0 0 3px #e6f2e7; }
+    main {
+      flex: 1; display: grid; grid-template-columns: 1fr 1.04fr; align-items: center;
+      gap: 26px; padding: 46px 0 40px;
+    }
+    .copy { padding: 8px 0 0 16px; max-width: 500px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; margin-bottom: 24px;
+      color: var(--green); font-size: 14px; font-weight: 700; letter-spacing: .025em;
+    }
+    .eyebrow::before { content: ''; width: 24px; height: 2px; background: var(--yellow); border-radius: 2px; }
+    h1 {
+      margin: 0; font-family: 'Jua', sans-serif; font-size: clamp(48px, 6vw, 74px);
+      line-height: 1.15; letter-spacing: -.055em; font-weight: 400;
+    }
+    h1 .accent { position: relative; z-index: 0; white-space: nowrap; }
+    h1 .accent::after {
+      content: ''; position: absolute; left: -3px; right: -4px; bottom: 4px; height: 17px;
+      background: #f7df9a; border-radius: 12px; z-index: -1; transform: rotate(-1.5deg);
+    }
+    .description { margin: 25px 0 0; color: var(--muted); font-size: 17px; line-height: 1.85; letter-spacing: -.025em; }
+    .start-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+      margin-top: 37px; padding: 17px 21px 17px 27px; min-width: 187px;
+      border: 0; border-radius: 16px; background: var(--green); color: white;
+      font-family: 'Jua', sans-serif; font-size: 19px; letter-spacing: -.025em;
+      box-shadow: 0 8px 18px rgba(44, 105, 81, .16); cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .start-button:hover { transform: translateY(-2px); background: var(--green-dark); box-shadow: 0 11px 23px rgba(44,105,81,.22); }
+    .start-button:focus-visible { outline: 3px solid #efc95e; outline-offset: 4px; }
+    .arrow { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(255,255,255,.18); }
+    .arrow svg { width: 16px; height: 16px; }
+    .micro-note { margin: 15px 0 0 3px; color: #87948b; font-size: 12px; }
+    .visual { width: 100%; max-width: 590px; justify-self: end; position: relative; }
+    .visual::before {
+      content: ''; position: absolute; width: 76%; aspect-ratio: 1; border-radius: 50%;
+      top: 8%; left: 12%; background: #e6f0df;
+    }
+    .scene { display: block; width: 100%; height: auto; position: relative; filter: drop-shadow(0 16px 20px rgba(51,83,65,.07)); }
+    .sound-card {
+      position: absolute; left: 1%; bottom: 10%; display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; background: rgba(255,255,255,.91); border: 1px solid rgba(225,232,217,.9);
+      border-radius: 15px; box-shadow: 0 9px 26px rgba(56,80,63,.08); transform: rotate(-3deg);
+    }
+    .sound-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: #fff3d1; color: #a97a19; }
+    .sound-icon svg { width: 19px; height: 19px; }
+    .sound-text { display: grid; gap: 2px; }
+    .sound-text strong { font-family: 'Jua', sans-serif; font-size: 13px; font-weight: 400; }
+    .sound-text small { color: #89958d; font-size: 10px; }
+    .sparkle { position: absolute; color: #e3b846; font-size: 24px; }
+    .sparkle.one { top: 12%; right: 8%; }
+    .sparkle.two { top: 34%; left: 2%; font-size: 16px; color: #80aa85; }
+    footer {
+      display: flex; align-items: center; justify-content: space-between; padding: 18px 0 25px;
+      border-top: 1px solid rgba(106,132,111,.14); color: #91a097; font-size: 12px;
+    }
+    .footer-message { display: flex; align-items: center; gap: 8px; }
+    .footer-message svg { width: 15px; height: 15px; color: #8eae8d; }
+    .footer-caption { letter-spacing: .06em; }
+    @media (max-width: 760px) {
+      header, main, footer { width: min(100% - 40px, 560px); }
+      header { padding-top: 20px; }
+      .class-label { font-size: 11px; padding: 8px 11px; }
+      main { grid-template-columns: 1fr; gap: 4px; padding: 56px 0 22px; }
+      .copy { padding: 0; }
+      .eyebrow { margin-bottom: 17px; font-size: 13px; }
+      h1 { font-size: clamp(46px, 12vw, 66px); }
+      .description { margin-top: 18px; font-size: 15px; }
+      .start-button { margin-top: 25px; padding: 15px 17px 15px 23px; min-width: 170px; font-size: 17px; }
+      .micro-note { margin-top: 11px; }
+      .visual { width: min(100%, 460px); justify-self: center; margin-top: 10px; }
+      .sound-card { bottom: 8%; left: 0; transform: scale(.88) rotate(-3deg); transform-origin: bottom left; }
+      footer { padding: 14px 0 18px; font-size: 10px; }
+    }
+    @media (max-width: 390px) {
+      .brand-name { font-size: 16px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .class-label { gap: 6px; font-size: 10px; }
+      footer { align-items: flex-start; gap: 8px; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand" aria-label="교실 소음 좀 줄이자">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V10.7C4 9.76 5.12 9.29 5.79 9.95L8.3 12.4h2.1c.64 0 1.16.52 1.16 1.16v1.82c0 .64-.52 1.16-1.16 1.16H8.3l-2.51 2.46C5.12 19.66 4 19.19 4 18.25V13.5Z" fill="currentColor"/><path d="M15 10.2c1.1 1.03 1.1 2.57 0 3.6M17.7 8c2.4 2.18 2.4 5.82 0 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">교실 소음 좀 줄이자</span>
+      </div>
+      <div class="class-label"><span></span>우리 반 소리 지킴이</div>
+    </header>
+
+    <main>
+      <section class="copy" aria-labelledby="headline">
+        <div class="eyebrow">우리 반 소리 지킴이 프로젝트</div>
+        <h1 id="headline">교실 소음<br /><span class="accent">좀 줄이자</span></h1>
+        <p class="description">작은 목소리에도 귀 기울일 수 있도록,<br />우리 반의 소리를 함께 살펴봐요.</p>
+        <button class="start-button" type="button" aria-label="함께 시작하기">함께 시작하기 <span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h11M10 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <p class="micro-note">친구들과 함께하는 조용한 교실 만들기</p>
+      </section>
+
+      <div class="visual" aria-hidden="true">
+        <span class="sparkle one">✳</span><span class="sparkle two">✦</span>
+        <svg class="scene" viewBox="0 0 600 490" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- classroom window and wall -->
+          <rect x="88" y="58" width="424" height="330" rx="32" fill="#FDFCF5" stroke="#E9EBDD" stroke-width="2"/>
+          <rect x="123" y="91" width="150" height="117" rx="12" fill="#DCEFE5"/>
+          <path d="M198 92v115M124 149h147" stroke="#F9F8ED" stroke-width="8"/>
+          <circle cx="153" cy="123" r="12" fill="#F6D579"/>
+          <path d="M134 190c12-23 24-27 36-1 12-31 26-38 43-1 13-26 28-32 45 1" fill="#8BB68F"/>
+          <rect x="299" y="92" width="177" height="117" rx="12" fill="#F2E6C9"/>
+          <rect x="318" y="111" width="139" height="79" rx="5" fill="#FFFFFA"/>
+          <path d="M340 134h81M340 151h56M340 168h74" stroke="#CEDBCB" stroke-width="5" stroke-linecap="round"/>
+          <path d="M329 222c23-16 41-16 63 0 22-16 42-16 65 0 22-16 39-16 62 0" stroke="#B7CFB1" stroke-width="3" stroke-linecap="round"/>
+          <!-- rug -->
+          <ellipse cx="307" cy="391" rx="190" ry="39" fill="#E7EEDB"/>
+          <ellipse cx="307" cy="391" rx="150" ry="26" stroke="#D2DFCD" stroke-width="2" stroke-dasharray="5 8"/>
+          <!-- desk in back -->
+          <path d="M362 260h112l-12 12H350l12-12Z" fill="#D5A76E"/>
+          <path d="M363 272v77M459 272v77" stroke="#A97748" stroke-width="8" stroke-linecap="round"/>
+          <rect x="385" y="231" width="50" height="29" rx="8" fill="#F2C95F"/>
+          <path d="M397 238v13M409 238v13M421 238v13" stroke="#FFF2C6" stroke-width="3" stroke-linecap="round"/>
+          <!-- seated student left -->
+          <path d="M138 303c3-33 24-51 52-51s49 18 52 51v39H138v-39Z" fill="#80B5A0"/>
+          <path d="M151 331v48M229 331v48" stroke="#5C8875" stroke-width="9" stroke-linecap="round"/>
+          <path d="M132 291c0-34 23-59 56-59 34 0 56 25 56 59v7H132v-7Z" fill="#453E38"/>
+          <ellipse cx="188" cy="285" rx="43" ry="48" fill="#F4C7A1"/>
+          <path d="M146 277c3-32 21-50 45-50 28 0 46 21 48 48-12-4-20-13-26-24-13 15-39 25-67 26Z" fill="#453E38"/>
+          <path d="M174 286h1M201 286h1" stroke="#4E443F" stroke-width="4" stroke-linecap="round"/>
+          <path d="M181 301c4 4 10 4 14 0" stroke="#C97565" stroke-width="3" stroke-linecap="round"/>
+          <path d="M224 321c21 4 37 10 51 21" stroke="#F4C7A1" stroke-width="11" stroke-linecap="round"/>
+          <!-- student desk -->
+          <path d="M119 338h181l-14 15H105l14-15Z" fill="#D8A66C"/>
+          <path d="M126 353v45M277 353v45" stroke="#A9784C" stroke-width="9" stroke-linecap="round"/>
+          <path d="M155 329h57" stroke="#F8F3E8" stroke-width="5" stroke-linecap="round"/>
+          <!-- seated student right -->
+          <path d="M328 315c2-31 22-48 49-48s48 17 50 48v35H328v-35Z" fill="#E5A56D"/>
+          <path d="M341 342v36M389 342v36" stroke="#B8744A" stroke-width="9" stroke-linecap="round"/>
+          <path d="M328 289c2-28 21-47 50-47 31 0 49 21 49 49v5H328v-7Z" fill="#59473C"/>
+          <ellipse cx="378" cy="287" rx="39" ry="43" fill="#D99C77"/>
+          <path d="M340 280c3-28 19-46 43-46 24 0 41 18 44 45-13-2-22-10-28-20-13 13-34 20-59 21Z" fill="#59473C"/>
+          <path d="M365 288h1M389 288h1" stroke="#4E443F" stroke-width="4" stroke-linecap="round"/>
+          <path d="M370 302c4 3 9 3 13 0" stroke="#A8534D" stroke-width="3" stroke-linecap="round"/>
+          <!-- soft sound waves and leaves -->
+          <path d="M260 254c8-10 8-20 0-30M274 260c13-17 13-34 0-51M288 265c17-23 17-47 0-70" stroke="#83AF8C" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          <path d="M267 218c-1-12 6-19 18-21 1 12-5 19-18 21Z" fill="#91B88F"/>
+          <path d="M274 229c1-10-4-16-14-18-1 10 4 16 14 18Z" fill="#BDD39F"/>
+          <!-- plant -->
+          <path d="M494 354h35l-5 34h-25l-5-34Z" fill="#EDC979"/>
+          <path d="M511 354c-2-25-13-37-25-39 0 18 8 31 25 39Zm1-3c2-25 15-36 28-37-2 18-12 31-28 37Zm-2-8c-13-17-12-31-4-41 11 14 12 27 4 41Z" fill="#78A67F"/>
+          <path d="M512 345v10" stroke="#668E6D" stroke-width="2"/>
+          <!-- tiny check badge -->
+          <circle cx="478" cy="277" r="22" fill="#FFFDF5"/>
+          <circle cx="478" cy="277" r="16" fill="#D9EBDD"/>
+          <path d="m471 277 5 5 9-10" stroke="#4B8A68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="sound-card">
+          <span class="sound-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V10.7c0-.9 1.1-1.4 1.8-.7L8.3 12h2.1c.6 0 1.1.5 1.1 1.1v1.8c0 .6-.5 1.1-1.1 1.1H8.3l-2.5 2.4c-.7.7-1.8.2-1.8-.7v-5.2Z" fill="currentColor"/><path d="M15 10c1.4 1.1 1.4 2.9 0 4m2.5-6c2.8 2.1 2.8 5.9 0 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="sound-text"><strong>서로의 목소리에 귀 기울여요</strong><small>우리 반의 작은 약속</small></span>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-message"><svg viewBox="0 0 20 20" fill="none"><path d="M10 17s-6-3.6-6-8.1A3.3 3.3 0 0 1 10 7a3.3 3.3 0 0 1 6 1.9C16 13.4 10 17 10 17Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h2l1-2 1 4 1-2h1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>다 함께 만들어요, 편안한 교실</div>
+      <div class="footer-caption">LISTEN · NOTICE · CARE</div>
+    </footer>
+  </div>
+</body>
+</html>
