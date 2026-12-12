@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f8ef" />
+  <title>소리 측정 | 교실 소음 좀 줄이자</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
+    :root { --ink:#243b37; --muted:#6e8077; --green:#3c8069; --green-dark:#28634f; --cream:#f6f8ef; --mint:#e4f0e3; --line:#e5e9dc; --yellow:#f4c85d; --red:#d47d68; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 80% 8%,rgba(218,239,222,.7),transparent 32%),var(--cream); font-family:'Gowun Dodum','Malgun Gothic',sans-serif; }
+    a { color:inherit; }
+    .page { width:min(1060px,calc(100% - 48px)); margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+    header { height:82px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(106,132,111,.14); }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font:18px 'Jua',sans-serif; letter-spacing:-.03em; }
+    .brand-mark { width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#e3f0e4;color:var(--green); }
+    .brand-mark svg { width:21px;height:21px; }
+    .back { color:#64776d;text-decoration:none;font-size:13px; }
+    .back:hover { color:var(--green-dark); }
+    main { width:min(760px,100%); margin:0 auto; padding:40px 0 48px; flex:1; }
+    .intro { text-align:center; margin-bottom:25px; }
+    .eyebrow { color:var(--green);font-size:13px;font-weight:bold;letter-spacing:.04em; }
+    h1 { margin:9px 0 8px;font:clamp(31px,5vw,43px)/1.2 'Jua',sans-serif;letter-spacing:-.045em; }
+    .subtitle { color:var(--muted);font-size:14px;line-height:1.7;margin:0; }
+    .connection { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:17px;margin-bottom:15px; }
+    .connection-copy { display:flex;align-items:center;gap:12px;min-width:0; }
+    .connection-dot { width:10px;height:10px;flex:none;border-radius:50%;background:#c4cbc4;box-shadow:0 0 0 4px #eff1eb; }
+    .connection-dot.connected { background:#69a879;box-shadow:0 0 0 4px #e6f2e7; }
+    .connection-dot.error { background:var(--red);box-shadow:0 0 0 4px #f8e9e4; }
+    .connection-text strong { display:block;font:15px 'Jua',sans-serif;font-weight:400; }
+    .connection-text small { display:block;color:#8a978f;font-size:11px;margin-top:3px; }
+    .connect-button { flex:none;border:0;border-radius:12px;padding:12px 17px;background:var(--green);color:#fff;font:15px 'Jua',sans-serif;cursor:pointer;transition:background .15s,transform .15s; }
+    .connect-button:hover:not(:disabled) { background:var(--green-dark);transform:translateY(-1px); }
+    .connect-button:focus-visible { outline:3px solid var(--yellow);outline-offset:3px; }
+    .connect-button:disabled { opacity:.55;cursor:not-allowed; }
+    .test-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;margin:0 0 15px;border:1px solid #eee4c8;border-radius:15px;background:#fffaf0; }
+    .test-copy strong { display:block;font:14px 'Jua',sans-serif;font-weight:400;color:#5e5948; }
+    .test-copy small { display:block;margin-top:3px;color:#8c8370;font-size:11px; }
+    .test-button { flex:none;border:1px solid #e8d394;border-radius:11px;padding:10px 14px;background:#fff1c9;color:#765d22;font:13px 'Jua',sans-serif;cursor:pointer; }
+    .test-button:hover:not(:disabled) { background:#ffe7a1; }
+    .test-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
+    .test-button:disabled { opacity:.55;cursor:not-allowed; }
+    .readout { position:relative;overflow:hidden;padding:25px 28px 22px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(51,83,65,.06); }
+    .readout::after { content:'';position:absolute;width:210px;height:210px;right:-91px;top:-112px;border-radius:50%;background:#eef5e9; }
+    .readout-top { display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1; }
+    .readout-label { color:#708178;font-size:13px; }
+    .sound-value { margin-top:7px;font:58px/.98 'Jua',sans-serif;letter-spacing:-.04em;color:var(--ink); }
+    .sound-value small { font:15px 'Gowun Dodum',sans-serif;color:#819087;letter-spacing:0; }
+    .sound-state { border-radius:999px;padding:7px 11px;background:#edf4e9;color:#568266;font-size:12px;white-space:nowrap; }
+    .sound-state.loud { background:#fff2d4;color:#9a741f; }
+    .sound-state.alarm { background:#f9e7df;color:#a85540; }
+    .meter-wrap { margin-top:25px; }
+    .meter { height:13px;position:relative;border-radius:999px;background:linear-gradient(90deg,#d8e9d2 0%,#e9e4bd 58%,#efc39e 100%); }
+    .meter-fill { width:0;height:100%;border-radius:inherit;background:rgba(54,112,81,.54);transition:width .18s ease; }
+    .meter-marker { position:absolute;left:22.5%;top:-6px;width:2px;height:25px;background:#a47622;border-radius:3px; }
+    .meter-legend { display:flex;justify-content:space-between;align-items:center;color:#8c9991;font-size:10px;margin-top:8px; }
+    .threshold-key { color:#9a741f; }
+    .action-state { display:flex;align-items:center;gap:10px;padding:14px 16px;margin-top:15px;border-radius:14px;background:#f1f5ed;color:#58735f;font-size:13px; }
+    .action-state.active { background:#fff0e7;color:#9d5946; }
+    .action-icon { width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.75); }
+    .action-icon svg { width:17px;height:17px; }
+    .outputs { display:flex;align-items:center;gap:7px;margin-left:auto;white-space:nowrap;color:#87948c;font-size:11px; }
+    .leds { display:flex;gap:4px; }
+    .led { width:9px;height:9px;border-radius:50%;background:#d2d8ce; }
+    .led.on { background:#efbd52;box-shadow:0 0 7px rgba(239,189,82,.55); }
+    .sensor-grid { display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px; }
+    .sensor-card { padding:17px 18px 15px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:16px; }
+    .sensor-head { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+    .sensor-name { font:15px 'Jua',sans-serif;font-weight:400; }
+    .pin { color:#839188;font-size:10px;padding:4px 8px;background:#f1f3eb;border-radius:99px; }
+    .sensor-value { margin:13px 0 7px;font:27px 'Jua',sans-serif; }
+    .sensor-value small { font:11px 'Gowun Dodum',sans-serif;color:#87948c; }
+    .sensor-meter {height:5px;border-radius:99px;background:#edf0e8;overflow:hidden;}
+    .sensor-meter span {display:block;width:0;height:100%;border-radius:inherit;background:#84ad85;transition:width .16s;}
+    .help { padding:14px 16px;margin-top:15px;border:1px solid #e7eadd;border-radius:14px;color:#78877e;font-size:11px;line-height:1.75;background:rgba(255,255,255,.43); }
+    .help strong { color:#52695a; }
+    footer { display:flex;justify-content:space-between;gap:12px;padding:17px 0 22px;border-top:1px solid rgba(106,132,111,.14);color:#91a097;font-size:11px; }
+    @media(max-width:600px) {
+      .page { width:calc(100% - 32px); }
+      header { height:68px; }
+      .brand {font-size:16px;}
+      main {padding-top:30px;}
+      .connection {align-items:flex-start;padding:14px;}
+      .connection-copy {gap:9px;}
+      .connection-text small {max-width:210px;line-height:1.5;}
+      .connect-button {padding:11px 13px;font-size:13px;}
+      .test-row {align-items:flex-start;flex-direction:column;}
+      .test-button {width:100%;}
+      .readout {padding:21px 19px 18px;}
+      .sound-value {font-size:52px;}
+      .sensor-grid {gap:9px;}
+      .sensor-card {padding:14px 12px;}
+      .sensor-name {font-size:13px;}
+      .outputs {font-size:10px;gap:5px;}
+      footer {font-size:10px;}
+    }
+    @media(max-width:390px) { .sensor-grid {grid-template-columns:1fr;} .outputs {margin-left:0;} .action-state {flex-wrap:wrap;} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after {transition:none!important;} }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="/" aria-label="시작 화면으로">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V10.7c0-.94 1.12-1.41 1.79-.75L8.3 12.4h2.1c.64 0 1.16.52 1.16 1.16v1.82c0 .64-.52 1.16-1.16 1.16H8.3l-2.51 2.46C5.12 19.66 4 19.19 4 18.25V13.5Z" fill="currentColor"/><path d="M15 10.2c1.1 1.03 1.1 2.57 0 3.6M17.7 8c2.4 2.18 2.4 5.82 0 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        교실 소음 좀 줄이자
+      </a>
+      <a class="back" href="/">← 처음 화면</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">우리 반 소리 지킴이</div>
+        <h1>교실 소리를 살펴봐요</h1>
+        <p class="subtitle">Arduino 센서를 연결하면 실시간 측정값과 알림 장치 상태가 보여요.</p>
+      </section>
+
+      <section class="connection" aria-label="Arduino 연결">
+        <div class="connection-copy">
+          <span class="connection-dot" id="connectionDot"></span>
+          <span class="connection-text"><strong id="connectionTitle">Arduino 연결 전</strong><small id="connectionDetail">USB로 연결한 뒤 버튼을 눌러 포트를 선택해 주세요.</small></span>
+        </div>
+        <button class="connect-button" id="connectButton" type="button">Arduino 연결</button>
+      </section>
+
+      <section class="test-row" aria-label="무음 출력 테스트">
+        <span class="test-copy"><strong>센서 소리 없이 출력 확인</strong><small>LED 세 개와 진동 모터를 5초간 작동해요.</small></span>
+        <button class="test-button" id="testButton" type="button" disabled>무음 5초 테스트</button>
+      </section>
+
+      <section class="readout" aria-label="마이크 소리 측정">
+        <div class="readout-top">
+          <div><div class="readout-label">마이크 소리 크기 <span style="font-size:10px">· 상대값</span></div><div class="sound-value"><span id="soundValue">--</span><small> / 100</small></div></div>
+          <span class="sound-state" id="soundState">대기 중</span>
+        </div>
+        <div class="meter-wrap">
+          <div class="meter" role="meter" aria-label="상대 소리 크기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="meter-fill" id="soundMeter"></div><span class="meter-marker" title="펌웨어 소음 감지 기준"></span></div>
+          <div class="meter-legend"><span>조용함</span><span class="threshold-key">│ 감지 기준</span><span>큼</span></div>
+        </div>
+      </section>
+
+      <section class="action-state" id="actionState" aria-live="polite">
+        <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V10.7c0-.9 1.1-1.4 1.8-.7l2.5 2.1h2.1c.6 0 1.1.5 1.1 1.1V15c0 .6-.5 1.1-1.1 1.1H8.3l-2.5 2.4c-.7.7-1.8.2-1.8-.7v-4.3Z" fill="currentColor"/><path d="M15 10c1.4 1.1 1.4 2.9 0 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span id="actionText">센서 데이터가 들어오면 소리와 출력 상태를 표시해요.</span>
+        <span class="outputs"><span class="leds" aria-label="LED 세 개"><i class="led"></i><i class="led"></i><i class="led"></i></span><span id="outputText">LED · 모터 대기</span></span>
+      </section>
+
+      <section class="sensor-grid" aria-label="센서 입력">
+        <article class="sensor-card">
+          <div class="sensor-head"><span class="sensor-name">마이크 센서</span><span class="pin">A3 · PIN 17</span></div>
+          <div class="sensor-value"><span id="micRaw">--</span> <small>/ 1023 · peak-to-peak</small></div>
+          <div class="sensor-meter"><span id="micRawMeter"></span></div>
+        </article>
+        <article class="sensor-card">
+          <div class="sensor-head"><span class="sensor-name">진동 모터 출력</span><span class="pin">A2 · PIN 16</span></div>
+          <div class="sensor-value"><span id="motorValue">대기</span> <small id="motorDetail">소음 감지 시 작동</small></div>
+          <div class="sensor-meter"><span id="motorMeter"></span></div>
+        </article>
+      </section>
+
+      <aside class="help">
+        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. A2는 모터 출력으로 사용하므로 별도의 진동 센서 입력은 이 배선에서 읽지 않습니다. 소음 감지 기준과 지속 시간은 Arduino 스케치에서 조정할 수 있어요.
+      </aside>
+    </main>
+
+    <footer><span>소리 크기는 센서의 상대값으로 표시됩니다.</span><span>LISTEN · NOTICE · CARE</span></footer>
+  </div>
+  <script>
+    const connectButton = document.querySelector('#connectButton');
+    const testButton = document.querySelector('#testButton');
+    const connectionDot = document.querySelector('#connectionDot');
+    const connectionTitle = document.querySelector('#connectionTitle');
+    const connectionDetail = document.querySelector('#connectionDetail');
+    const soundValue = document.querySelector('#soundValue');
+    const soundMeter = document.querySelector('#soundMeter');
+    const soundMeterTrack = document.querySelector('.meter[role="meter"]');
+    const soundState = document.querySelector('#soundState');
+    const actionState = document.querySelector('#actionState');
+    const actionText = document.querySelector('#actionText');
+    const outputText = document.querySelector('#outputText');
+    const ledElements = [...document.querySelectorAll('.led')];
+    const micRaw = document.querySelector('#micRaw');
+    const micRawMeter = document.querySelector('#micRawMeter');
+    const motorValue = document.querySelector('#motorValue');
+    const motorDetail = document.querySelector('#motorDetail');
+    const motorMeter = document.querySelector('#motorMeter');
+    let port = null;
+    let reader = null;
+    let readTask = null;
+    let connected = false;
+
+    function setConnection(state, title, detail) {
+      connectionDot.className = `connection-dot ${state}`;
+      connectionTitle.textContent = title;
+      connectionDetail.textContent = detail;
+    }
+
+    function showReading(data) {
+      const percent = Math.max(0, Math.min(100, Number(data.micPercent) || 0));
+      const peak = Math.max(0, Math.min(1023, Number(data.micPeak) || 0));
+      const alarm = data.alarm === true;
+      const motor = data.motor === true;
+      const testMode = data.test === true;
+      const loud = data.loud === true;
+      soundValue.textContent = percent;
+      soundMeter.style.width = `${percent}%`;
+      soundMeterTrack.setAttribute('aria-valuenow', String(percent));
+      micRaw.textContent = peak;
+      micRawMeter.style.width = `${(peak / 1023) * 100}%`;
+      motorValue.textContent = motor ? '작동 중' : '대기';
+      motorDetail.textContent = motor ? 'A2 출력 켜짐' : 'A2 출력 꺼짐';
+      motorMeter.style.width = motor ? '100%' : '0%';
+      soundState.className = `sound-state${testMode || alarm ? ' alarm' : loud ? ' loud' : ''}`;
+      soundState.textContent = testMode ? '무음 출력 테스트' : alarm ? '지속 소음 감지' : loud ? '큰 소리 감지 중' : '조용한 상태';
+      actionState.classList.toggle('active', testMode || alarm);
+      actionText.textContent = testMode ? '테스트 중이에요. 마이크 입력과 관계없이 출력이 켜져 있어요.' : alarm ? '큰 소리가 계속되어 LED와 진동 모터가 켜졌어요.' : loud ? '소리가 감지 기준보다 커요. 계속되면 알림이 작동해요.' : '소리가 안정적이에요. LED와 진동 모터는 대기 중이에요.';
+      outputText.textContent = motor ? (testMode ? '테스트 · LED · 모터 작동' : 'LED · 모터 작동') : 'LED · 모터 대기';
+      ledElements.forEach((led) => led.classList.toggle('on', motor));
+      testButton.textContent = testMode ? '테스트 중…' : '무음 5초 테스트';
+      testButton.disabled = !connected || testMode;
+    }
+
+    function handleLine(line) {
+      if (!line.trim()) return;
+      try {
+        const data = JSON.parse(line);
+        if (typeof data.micPeak !== 'number') return;
+        showReading(data);
+      } catch {
+        // Ignore boot messages and incomplete non-JSON serial lines.
+      }
+    }
+
+    async function readSerial(currentPort) {
+      const decoder = new TextDecoder();
+      let buffer = '';
+      reader = currentPort.readable.getReader();
+      try {
+        while (connected) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() ?? '';
+          lines.forEach(handleLine);
+        }
+      } catch (error) {
+        if (connected) setConnection('error', '보드 연결이 끊겼어요', 'USB 케이블과 시리얼 포트를 확인한 뒤 다시 연결해 주세요.');
+      } finally {
+        reader.releaseLock();
+        reader = null;
+        connected = false;
+        connectButton.textContent = 'Arduino 연결';
+        connectButton.disabled = !('serial' in navigator);
+        testButton.disabled = true;
+        testButton.textContent = '무음 5초 테스트';
+        if (port === currentPort && currentPort.readable) {
+          try { await currentPort.close(); } catch { /* Port may have been unplugged. */ }
+        }
+        if (connectionDot.classList.contains('connected')) setConnection('', 'Arduino 연결이 종료됐어요', '다시 연결하려면 버튼을 눌러 주세요.');
+      }
+    }
+
+    async function disconnect() {
+      connected = false;
+      connectButton.textContent = '연결 종료 중…';
+      connectButton.disabled = true;
+      testButton.disabled = true;
+      if (reader) {
+        try { await reader.cancel(); } catch { /* The board may already be unplugged. */ }
+      }
+      if (readTask) await readTask;
+      setConnection('', 'Arduino 연결 전', 'USB로 연결한 뒤 버튼을 눌러 포트를 선택해 주세요.');
+      connectButton.textContent = 'Arduino 연결';
+      connectButton.disabled = !('serial' in navigator);
+    }
+
+    connectButton.addEventListener('click', async () => {
+      if (connected) return disconnect();
+      if (!('serial' in navigator)) return;
+      connectButton.disabled = true;
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        connected = true;
+        setConnection('connected', 'Arduino 연결됨', '센서값을 실시간으로 받고 있어요.');
+        connectButton.textContent = '연결 종료';
+        connectButton.disabled = false;
+        testButton.disabled = false;
+        readTask = readSerial(port);
+      } catch (error) {
+        connected = false;
+        const cancelled = error.name === 'NotFoundError';
+        setConnection(cancelled ? '' : 'error', cancelled ? '포트를 선택하지 않았어요' : '연결할 수 없어요', cancelled ? '다시 연결 버튼을 눌러 포트를 선택해 주세요.' : 'Arduino IDE 시리얼 모니터가 닫혀 있는지 확인해 주세요.');
+        connectButton.disabled = false;
+        connectButton.textContent = '다시 연결';
+        testButton.disabled = true;
+      }
+    });
+
+    testButton.addEventListener('click', async () => {
+      if (!connected || !port?.writable) return;
+      testButton.disabled = true;
+      testButton.textContent = '테스트 요청 중…';
+      let writer;
+      try {
+        writer = port.writable.getWriter();
+        await writer.write(new TextEncoder().encode('TEST\n'));
+      } catch {
+        testButton.textContent = '요청 실패 · 다시 시도';
+        testButton.disabled = false;
+      } finally {
+        writer?.releaseLock();
+      }
+    });
+
+    if (!('serial' in navigator)) {
+      setConnection('error', 'Web Serial을 지원하지 않는 브라우저예요', 'Chrome 또는 Edge 브라우저에서 localhost 주소로 접속해 주세요.');
+      connectButton.disabled = true;
+      testButton.disabled = true;
+    }
+  </script>
+</body>
+</html>
