@@ -3,21 +3,35 @@ const byte LED_PINS[] = {A0, A1, A4};
 const byte MICROPHONE_PIN = A3;
 const byte VIBRATION_MOTOR_PIN = A2; // PROBO board motor control: A2 (PIN 16).
 
-// Tune these after watching micPeak in the measurement page.
-const int MIC_LOUD_THRESHOLD = 90;       // Microphone peak-to-peak ADC value (0-1023).
-const int MIC_RELEASE_THRESHOLD = 65;    // Hysteresis prevents rapid LED/motor flicker.
-const unsigned long LOUD_HOLD_MS = 1500; // Sound must stay loud this long to activate outputs.
-const unsigned long MIC_SAMPLE_WINDOW_MS = 40;
-const int MIC_DISPLAY_MAX = 400;         // Maps the relative level meter to 0-100%.
-const unsigned long TEST_DURATION_MS = 5000;
+// Provisional ADC equivalents, assuming 70 dBA corresponds to micPeak 90.
+// Calibrate these three raw values against a sound level meter for this sensor.
+// The analog microphone output is not an actual dBA measurement.
+const int MIC_RAW_AT_55_DBA = 16;
+const int MIC_RAW_AT_65_DBA = 51;
+const int MIC_RAW_AT_70_DBA = 90;
 
-bool loudTracking = false;
-bool alarmActive = false;
-unsigned long loudStartedAt = 0;
+const unsigned long MIC_SAMPLE_WINDOW_MS = 40;
+const unsigned long HIGH_SOUND_HOLD_MS = 3000;
+const unsigned long QUIET_RELEASE_HOLD_MS = 5000;
+const unsigned long TEST_DURATION_MS = 5000;
+const unsigned long SERIAL_REPORT_INTERVAL_MS = 200;
+const int MIC_DISPLAY_MAX = 400;
+
+bool highCandidate = false;
+bool a4Active = false;
+bool quietTracking = false;
+unsigned long highStartedAt = 0;
+unsigned long quietStartedAt = 0;
+unsigned long lastReportAt = 0;
+
 bool testRequested = false;
 unsigned long testStartedAt = 0;
 char commandBuffer[8];
 byte commandLength = 0;
+
+uint16_t soundEvents = 0;
+uint16_t warnings = 0;
+uint16_t penalties = 0;
 
 int readMicPeakToPeak() {
   const unsigned long startedAt = millis();
@@ -33,11 +47,12 @@ int readMicPeakToPeak() {
   return signalMax - signalMin;
 }
 
-void setAlertOutputs(bool enabled) {
-  for (byte i = 0; i < sizeof(LED_PINS) / sizeof(LED_PINS[0]); i++) {
-    digitalWrite(LED_PINS[i], enabled ? HIGH : LOW);
-  }
-  digitalWrite(VIBRATION_MOTOR_PIN, enabled ? HIGH : LOW);
+void setOutputs(byte zone, bool testMode) {
+  const bool allLedsForTest = testMode;
+  digitalWrite(LED_PINS[0], allLedsForTest || zone == 0 ? HIGH : LOW);
+  digitalWrite(LED_PINS[1], allLedsForTest || zone == 1 ? HIGH : LOW);
+  digitalWrite(LED_PINS[2], allLedsForTest || zone == 4 ? HIGH : LOW);
+  digitalWrite(VIBRATION_MOTOR_PIN, (a4Active || testMode) ? HIGH : LOW);
 }
 
 void readSerialCommands() {
@@ -52,6 +67,10 @@ void readSerialCommands() {
         testRequested = true;
       } else if (strcmp(commandBuffer, "STOP") == 0) {
         testRequested = false;
+      } else if (strcmp(commandBuffer, "RESET") == 0) {
+        soundEvents = 0;
+        warnings = 0;
+        penalties = 0;
       }
       commandLength = 0;
     } else if (commandLength < sizeof(commandBuffer) - 1) {
@@ -62,6 +81,33 @@ void readSerialCommands() {
   }
 }
 
+void reportStatus(int micPeak, byte zone, bool highPending, bool testMode) {
+  const int micPercent = constrain((micPeak * 100L) / MIC_DISPLAY_MAX, 0, 100);
+  Serial.print(F("{\"micPeak\":"));
+  Serial.print(micPeak);
+  Serial.print(F(",\"micPercent\":"));
+  Serial.print(micPercent);
+  Serial.print(F(",\"zone\":"));
+  Serial.print(zone);
+  Serial.print(F(",\"highPending\":"));
+  Serial.print(highPending ? F("true") : F("false"));
+  Serial.print(F(",\"a4\":"));
+  Serial.print(a4Active ? F("true") : F("false"));
+  Serial.print(F(",\"alarm\":"));
+  Serial.print(a4Active ? F("true") : F("false"));
+  Serial.print(F(",\"motor\":"));
+  Serial.print((a4Active || testMode) ? F("true") : F("false"));
+  Serial.print(F(",\"test\":"));
+  Serial.print(testMode ? F("true") : F("false"));
+  Serial.print(F(",\"events\":"));
+  Serial.print(soundEvents);
+  Serial.print(F(",\"warnings\":"));
+  Serial.print(warnings);
+  Serial.print(F(",\"penalties\":"));
+  Serial.print(penalties);
+  Serial.println(F("}"));
+}
+
 void setup() {
   for (byte i = 0; i < sizeof(LED_PINS) / sizeof(LED_PINS[0]); i++) {
     pinMode(LED_PINS[i], OUTPUT);
@@ -70,49 +116,53 @@ void setup() {
   pinMode(VIBRATION_MOTOR_PIN, OUTPUT);
   digitalWrite(VIBRATION_MOTOR_PIN, LOW);
   pinMode(MICROPHONE_PIN, INPUT);
-
   Serial.begin(9600);
 }
 
 void loop() {
   readSerialCommands();
+
   const int micPeak = readMicPeakToPeak();
   const unsigned long now = millis();
-  const bool loud = micPeak >= MIC_LOUD_THRESHOLD;
   const bool testMode = testRequested && (unsigned long)(now - testStartedAt) < TEST_DURATION_MS;
   if (testRequested && !testMode) testRequested = false;
 
-  if (loud) {
-    if (!loudTracking) {
-      loudTracking = true;
-      loudStartedAt = now;
+  if (!a4Active) {
+    if (micPeak >= MIC_RAW_AT_70_DBA) {
+      if (!highCandidate) {
+        highCandidate = true;
+        highStartedAt = now;
+      }
+      if (now - highStartedAt >= HIGH_SOUND_HOLD_MS) {
+        a4Active = true;
+        highCandidate = false;
+        soundEvents++;
+        if (soundEvents % 3 == 0) {
+          warnings++;
+          if (warnings % 3 == 0) penalties++;
+        }
+      }
+    } else {
+      highCandidate = false;
     }
-    if (now - loudStartedAt >= LOUD_HOLD_MS) {
-      alarmActive = true;
+  } else if (micPeak <= MIC_RAW_AT_65_DBA) {
+    if (!quietTracking) {
+      quietTracking = true;
+      quietStartedAt = now;
     }
-  } else if (micPeak < MIC_RELEASE_THRESHOLD) {
-    loudTracking = false;
-    alarmActive = false;
-  } else if (!alarmActive) {
-    // Values between release and trigger thresholds must not accumulate time.
-    loudTracking = false;
+    if (now - quietStartedAt >= QUIET_RELEASE_HOLD_MS) {
+      a4Active = false;
+      quietTracking = false;
+    }
+  } else {
+    quietTracking = false;
   }
 
-  const bool outputsActive = alarmActive || testMode;
-  setAlertOutputs(outputsActive);
+  const byte zone = a4Active ? 4 : (micPeak >= MIC_RAW_AT_55_DBA ? 1 : 0);
+  setOutputs(zone, testMode);
 
-  const int micPercent = constrain((micPeak * 100L) / MIC_DISPLAY_MAX, 0, 100);
-  Serial.print(F("{\"micPeak\":"));
-  Serial.print(micPeak);
-  Serial.print(F(",\"micPercent\":"));
-  Serial.print(micPercent);
-  Serial.print(F(",\"loud\":"));
-  Serial.print(loud ? F("true") : F("false"));
-  Serial.print(F(",\"alarm\":"));
-  Serial.print(outputsActive ? F("true") : F("false"));
-  Serial.print(F(",\"motor\":"));
-  Serial.print(outputsActive ? F("true") : F("false"));
-  Serial.print(F(",\"test\":"));
-  Serial.print(testMode ? F("true") : F("false"));
-  Serial.println(F("}"));
+  if (now - lastReportAt >= SERIAL_REPORT_INTERVAL_MS) {
+    lastReportAt = now;
+    reportStatus(micPeak, zone, highCandidate, testMode);
+  }
 }

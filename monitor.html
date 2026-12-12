@@ -48,8 +48,8 @@
     .sound-value { margin-top:7px;font:58px/.98 'Jua',sans-serif;letter-spacing:-.04em;color:var(--ink); }
     .sound-value small { font:15px 'Gowun Dodum',sans-serif;color:#819087;letter-spacing:0; }
     .sound-state { border-radius:999px;padding:7px 11px;background:#edf4e9;color:#568266;font-size:12px;white-space:nowrap; }
-    .sound-state.loud { background:#fff2d4;color:#9a741f; }
-    .sound-state.alarm { background:#f9e7df;color:#a85540; }
+    .sound-state.mid { background:#fff2d4;color:#9a741f; }
+    .sound-state.high { background:#f9e7df;color:#a85540; }
     .meter-wrap { margin-top:25px; }
     .meter { height:13px;position:relative;border-radius:999px;background:linear-gradient(90deg,#d8e9d2 0%,#e9e4bd 58%,#efc39e 100%); }
     .meter-fill { width:0;height:100%;border-radius:inherit;background:rgba(54,112,81,.54);transition:width .18s ease; }
@@ -63,7 +63,18 @@
     .outputs { display:flex;align-items:center;gap:7px;margin-left:auto;white-space:nowrap;color:#87948c;font-size:11px; }
     .leds { display:flex;gap:4px; }
     .led { width:9px;height:9px;border-radius:50%;background:#d2d8ce; }
-    .led.on { background:#efbd52;box-shadow:0 0 7px rgba(239,189,82,.55); }
+    .led.on { background:#73aa7c;box-shadow:0 0 7px rgba(115,170,124,.5); }
+    .led.mid { background:#efbd52;box-shadow:0 0 7px rgba(239,189,82,.55); }
+    .led.high { background:#d47d68;box-shadow:0 0 7px rgba(212,125,104,.55); }
+    .score-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:15px; }
+    .score-card { padding:15px 17px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:15px; }
+    .score-label { color:#77867d;font-size:11px; }
+    .score-value { margin-top:5px;font:28px 'Jua',sans-serif;color:var(--ink); }
+    .score-note { color:#8d9991;font-size:10px; }
+    .score-tools { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;color:#849087;font-size:10px; }
+    .reset-button { border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:#6d7d73;font:12px 'Jua',sans-serif;cursor:pointer; }
+    .reset-button:hover:not(:disabled) { background:#f2f5ed; }
+    .reset-button:disabled { opacity:.5;cursor:not-allowed; }
     .sensor-grid { display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px; }
     .sensor-card { padding:17px 18px 15px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:16px; }
     .sensor-head { display:flex;justify-content:space-between;align-items:center;gap:8px; }
@@ -89,6 +100,10 @@
       .test-button {width:100%;}
       .readout {padding:21px 19px 18px;}
       .sound-value {font-size:52px;}
+      .score-grid {gap:7px;}
+      .score-card {padding:12px 10px;}
+      .score-value {font-size:24px;}
+      .score-tools {align-items:flex-start;flex-direction:column;}
       .sensor-grid {gap:9px;}
       .sensor-card {padding:14px 12px;}
       .sensor-name {font-size:13px;}
@@ -136,7 +151,7 @@
         </div>
         <div class="meter-wrap">
           <div class="meter" role="meter" aria-label="상대 소리 크기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="meter-fill" id="soundMeter"></div><span class="meter-marker" title="펌웨어 소음 감지 기준"></span></div>
-          <div class="meter-legend"><span>조용함</span><span class="threshold-key">│ 감지 기준</span><span>큼</span></div>
+          <div class="meter-legend"><span>조용함</span><span class="threshold-key">│ A4 시작 기준</span><span>큼</span></div>
         </div>
       </section>
 
@@ -145,6 +160,13 @@
         <span id="actionText">센서 데이터가 들어오면 소리와 출력 상태를 표시해요.</span>
         <span class="outputs"><span class="leds" aria-label="LED 세 개"><i class="led"></i><i class="led"></i><i class="led"></i></span><span id="outputText">LED · 모터 대기</span></span>
       </section>
+
+      <section class="score-grid" aria-label="소음 사건 및 벌점 기록">
+        <article class="score-card"><div class="score-label">소음 사건</div><div class="score-value" id="eventCount">--</div><div class="score-note" id="eventProgress">경고까지 --회</div></article>
+        <article class="score-card"><div class="score-label">경고</div><div class="score-value" id="warningCount">--</div><div class="score-note">3회마다 벌점 1회</div></article>
+        <article class="score-card"><div class="score-label">벌점</div><div class="score-value" id="penaltyCount">--</div><div class="score-note">보드 재시작 시 초기화</div></article>
+      </section>
+      <div class="score-tools"><span>A4가 켜질 때 사건 1회로 기록합니다.</span><button class="reset-button" id="resetButton" type="button" disabled>기록 초기화</button></div>
 
       <section class="sensor-grid" aria-label="센서 입력">
         <article class="sensor-card">
@@ -160,7 +182,7 @@
       </section>
 
       <aside class="help">
-        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. A2는 모터 출력으로 사용하므로 별도의 진동 센서 입력은 이 배선에서 읽지 않습니다. 소음 감지 기준과 지속 시간은 Arduino 스케치에서 조정할 수 있어요.
+        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. 표시된 dBA 기준은 초기 설정값이며, 실제 dBA로 사용하려면 마이크 센서를 소음계에 맞춰 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
       </aside>
     </main>
 
@@ -169,6 +191,7 @@
   <script>
     const connectButton = document.querySelector('#connectButton');
     const testButton = document.querySelector('#testButton');
+    const resetButton = document.querySelector('#resetButton');
     const connectionDot = document.querySelector('#connectionDot');
     const connectionTitle = document.querySelector('#connectionTitle');
     const connectionDetail = document.querySelector('#connectionDetail');
@@ -185,6 +208,10 @@
     const motorValue = document.querySelector('#motorValue');
     const motorDetail = document.querySelector('#motorDetail');
     const motorMeter = document.querySelector('#motorMeter');
+    const eventCount = document.querySelector('#eventCount');
+    const eventProgress = document.querySelector('#eventProgress');
+    const warningCount = document.querySelector('#warningCount');
+    const penaltyCount = document.querySelector('#penaltyCount');
     let port = null;
     let reader = null;
     let readTask = null;
@@ -199,10 +226,14 @@
     function showReading(data) {
       const percent = Math.max(0, Math.min(100, Number(data.micPercent) || 0));
       const peak = Math.max(0, Math.min(1023, Number(data.micPeak) || 0));
-      const alarm = data.alarm === true;
+      const zone = [0, 1, 4].includes(Number(data.zone)) ? Number(data.zone) : 0;
+      const a4Active = data.a4 === true || data.alarm === true;
+      const highPending = data.highPending === true;
       const motor = data.motor === true;
       const testMode = data.test === true;
-      const loud = data.loud === true;
+      const events = Math.max(0, Number(data.events) || 0);
+      const warnings = Math.max(0, Number(data.warnings) || 0);
+      const penalties = Math.max(0, Number(data.penalties) || 0);
       soundValue.textContent = percent;
       soundMeter.style.width = `${percent}%`;
       soundMeterTrack.setAttribute('aria-valuenow', String(percent));
@@ -211,12 +242,22 @@
       motorValue.textContent = motor ? '작동 중' : '대기';
       motorDetail.textContent = motor ? 'A2 출력 켜짐' : 'A2 출력 꺼짐';
       motorMeter.style.width = motor ? '100%' : '0%';
-      soundState.className = `sound-state${testMode || alarm ? ' alarm' : loud ? ' loud' : ''}`;
-      soundState.textContent = testMode ? '무음 출력 테스트' : alarm ? '지속 소음 감지' : loud ? '큰 소리 감지 중' : '조용한 상태';
-      actionState.classList.toggle('active', testMode || alarm);
-      actionText.textContent = testMode ? '테스트 중이에요. 마이크 입력과 관계없이 출력이 켜져 있어요.' : alarm ? '큰 소리가 계속되어 LED와 진동 모터가 켜졌어요.' : loud ? '소리가 감지 기준보다 커요. 계속되면 알림이 작동해요.' : '소리가 안정적이에요. LED와 진동 모터는 대기 중이에요.';
-      outputText.textContent = motor ? (testMode ? '테스트 · LED · 모터 작동' : 'LED · 모터 작동') : 'LED · 모터 대기';
-      ledElements.forEach((led) => led.classList.toggle('on', motor));
+      soundState.className = `sound-state${testMode ? ' high' : zone === 4 ? ' high' : zone === 1 ? ' mid' : ''}`;
+      soundState.textContent = testMode ? '무음 출력 테스트' : zone === 4 ? 'A4 · 높은 소음' : zone === 1 ? (highPending ? 'A1 · A4 확인 중' : 'A1 · 중간 소음') : 'A0 · 정상';
+      actionState.classList.toggle('active', testMode || a4Active);
+      actionText.textContent = testMode ? '테스트 중이에요. 마이크 입력과 관계없이 출력이 켜져 있어요.' : a4Active ? `A4가 켜졌어요. 소음 사건 ${events}회 · 경고 ${warnings}회 · 벌점 ${penalties}회` : highPending ? '70 dBA 기준을 넘었어요. 3초간 유지되면 A4가 켜져요.' : zone === 1 ? '중간 소음 단계예요. A1이 켜져 있어요.' : '정상 소음 단계예요. A0이 켜져 있어요.';
+      outputText.textContent = testMode ? '테스트 · 전체 LED · 모터 작동' : zone === 4 ? 'A4 · 모터 작동' : zone === 1 ? 'A1 단계' : 'A0 단계';
+      const ledZones = [0, 1, 4];
+      ledElements.forEach((led, index) => {
+        const selected = testMode || ledZones[index] === zone;
+        led.classList.toggle('on', selected);
+        led.classList.toggle('mid', !testMode && zone === 1 && index === 1);
+        led.classList.toggle('high', !testMode && zone === 4 && index === 2);
+      });
+      eventCount.textContent = events;
+      eventProgress.textContent = `경고까지 ${3 - (events % 3)}회`;
+      warningCount.textContent = warnings;
+      penaltyCount.textContent = penalties;
       testButton.textContent = testMode ? '테스트 중…' : '무음 5초 테스트';
       testButton.disabled = !connected || testMode;
     }
@@ -255,6 +296,7 @@
         connectButton.disabled = !('serial' in navigator);
         testButton.disabled = true;
         testButton.textContent = '무음 5초 테스트';
+        resetButton.disabled = true;
         if (port === currentPort && currentPort.readable) {
           try { await currentPort.close(); } catch { /* Port may have been unplugged. */ }
         }
@@ -267,6 +309,7 @@
       connectButton.textContent = '연결 종료 중…';
       connectButton.disabled = true;
       testButton.disabled = true;
+      resetButton.disabled = true;
       if (reader) {
         try { await reader.cancel(); } catch { /* The board may already be unplugged. */ }
       }
@@ -288,6 +331,7 @@
         connectButton.textContent = '연결 종료';
         connectButton.disabled = false;
         testButton.disabled = false;
+        resetButton.disabled = false;
         readTask = readSerial(port);
       } catch (error) {
         connected = false;
@@ -296,29 +340,46 @@
         connectButton.disabled = false;
         connectButton.textContent = '다시 연결';
         testButton.disabled = true;
+        resetButton.disabled = true;
       }
     });
 
-    testButton.addEventListener('click', async () => {
+    async function sendSerialCommand(command) {
       if (!connected || !port?.writable) return;
-      testButton.disabled = true;
-      testButton.textContent = '테스트 요청 중…';
       let writer;
       try {
         writer = port.writable.getWriter();
-        await writer.write(new TextEncoder().encode('TEST\n'));
+        await writer.write(new TextEncoder().encode(`${command}\n`));
+        return true;
       } catch {
-        testButton.textContent = '요청 실패 · 다시 시도';
-        testButton.disabled = false;
+        return false;
       } finally {
         writer?.releaseLock();
       }
+    }
+
+    testButton.addEventListener('click', async () => {
+      if (!connected) return;
+      testButton.disabled = true;
+      testButton.textContent = '테스트 요청 중…';
+      if (!await sendSerialCommand('TEST')) {
+        testButton.textContent = '요청 실패 · 다시 시도';
+        testButton.disabled = false;
+      }
+    });
+
+    resetButton.addEventListener('click', async () => {
+      if (!connected || !window.confirm('소음 사건, 경고, 벌점 기록을 초기화할까요?')) return;
+      resetButton.disabled = true;
+      await sendSerialCommand('RESET');
+      resetButton.disabled = false;
     });
 
     if (!('serial' in navigator)) {
       setConnection('error', 'Web Serial을 지원하지 않는 브라우저예요', 'Chrome 또는 Edge 브라우저에서 localhost 주소로 접속해 주세요.');
       connectButton.disabled = true;
       testButton.disabled = true;
+      resetButton.disabled = true;
     }
   </script>
 </body>
