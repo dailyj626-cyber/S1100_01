@@ -6,7 +6,7 @@ const byte VIBRATION_MOTOR_PIN = A2; // PROBO board motor control: A2 (PIN 16).
 // Provisional ADC equivalents, assuming 70 dBA corresponds to micPeak 90.
 // Calibrate these three raw values against a sound level meter for this sensor.
 // The analog microphone output is not an actual dBA measurement.
-const int MIC_RAW_AT_A1_START = 9;       // More sensitive A1 start (~50 dBA estimate).
+const int MIC_RAW_AT_A1_START = 16;      // Provisional A1 start (~55 dBA estimate).
 const int MIC_RAW_AT_65_DBA = 51;
 const int MIC_RAW_AT_70_DBA = 90;
 
