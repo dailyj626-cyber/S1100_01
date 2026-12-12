@@ -41,6 +41,11 @@
     .test-button:hover:not(:disabled) { background:#ffe7a1; }
     .test-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
     .test-button:disabled { opacity:.55;cursor:not-allowed; }
+    .test-actions { display:flex;gap:8px;flex:none; }
+    .a4-test-button { flex:none;border:1px solid #dd9d8e;border-radius:11px;padding:10px 14px;background:#f9e7df;color:#945643;font:13px 'Jua',sans-serif;cursor:pointer; }
+    .a4-test-button:hover:not(:disabled) { background:#f4d4c9; }
+    .a4-test-button:focus-visible { outline:3px solid var(--red);outline-offset:2px; }
+    .a4-test-button:disabled { opacity:.55;cursor:not-allowed; }
     .readout { position:relative;overflow:hidden;padding:25px 28px 22px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(51,83,65,.06); }
     .readout::after { content:'';position:absolute;width:210px;height:210px;right:-91px;top:-112px;border-radius:50%;background:#eef5e9; }
     .readout-top { display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1; }
@@ -97,7 +102,8 @@
       .connection-text small {max-width:210px;line-height:1.5;}
       .connect-button {padding:11px 13px;font-size:13px;}
       .test-row {align-items:flex-start;flex-direction:column;}
-      .test-button {width:100%;}
+      .test-actions {width:100%;}
+      .test-button,.a4-test-button {flex:1;padding:10px 8px;font-size:12px;}
       .readout {padding:21px 19px 18px;}
       .sound-value {font-size:52px;}
       .score-grid {gap:7px;}
@@ -140,8 +146,8 @@
       </section>
 
       <section class="test-row" aria-label="무음 출력 테스트">
-        <span class="test-copy"><strong>센서 소리 없이 출력 확인</strong><small>LED 세 개와 진동 모터를 5초간 작동해요.</small></span>
-        <button class="test-button" id="testButton" type="button" disabled>무음 5초 테스트</button>
+        <span class="test-copy"><strong>센서 소리 없이 출력 확인</strong><small>A4 기준은 3초 시뮬레이션, 해제에는 조용한 상태 5초가 필요해요.</small></span>
+        <span class="test-actions"><button class="a4-test-button" id="a4TestButton" type="button" disabled>A4 3초 테스트</button><button class="test-button" id="testButton" type="button" disabled>전체 출력 5초</button></span>
       </section>
 
       <section class="readout" aria-label="마이크 소리 측정">
@@ -151,7 +157,7 @@
         </div>
         <div class="meter-wrap">
           <div class="meter" role="meter" aria-label="상대 소리 크기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="meter-fill" id="soundMeter"></div><span class="meter-marker" title="펌웨어 소음 감지 기준"></span></div>
-          <div class="meter-legend"><span>조용함</span><span class="threshold-key">│ A4 시작 기준</span><span>큼</span></div>
+          <div class="meter-legend"><span>조용함</span><span class="threshold-key">│ A4 ≥ 90 · 3초</span><span>큼</span></div>
         </div>
       </section>
 
@@ -182,7 +188,7 @@
       </section>
 
       <aside class="help">
-        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. 표시된 dBA 기준은 초기 설정값이며, 실제 dBA로 사용하려면 마이크 센서를 소음계에 맞춰 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
+        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. 현재 A1은 원시값 9 이상에서 켜지고 1초간 유지됩니다. A4는 원시값 90 이상이 3초 유지될 때 켜지고, 원시값 51 이하가 5초 유지되면 꺼집니다. A3는 dBA를 직접 측정하지 않으므로 실제 소음계에 맞춰 원시값을 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
       </aside>
     </main>
 
@@ -191,6 +197,7 @@
   <script>
     const connectButton = document.querySelector('#connectButton');
     const testButton = document.querySelector('#testButton');
+    const a4TestButton = document.querySelector('#a4TestButton');
     const resetButton = document.querySelector('#resetButton');
     const connectionDot = document.querySelector('#connectionDot');
     const connectionTitle = document.querySelector('#connectionTitle');
@@ -231,6 +238,8 @@
       const highPending = data.highPending === true;
       const motor = data.motor === true;
       const testMode = data.test === true;
+      const a4Test = data.a4Test === true;
+      const a4TestInput = data.a4TestInput === true;
       const events = Math.max(0, Number(data.events) || 0);
       const warnings = Math.max(0, Number(data.warnings) || 0);
       const penalties = Math.max(0, Number(data.penalties) || 0);
@@ -242,11 +251,11 @@
       motorValue.textContent = motor ? '작동 중' : '대기';
       motorDetail.textContent = motor ? 'A2 출력 켜짐' : 'A2 출력 꺼짐';
       motorMeter.style.width = motor ? '100%' : '0%';
-      soundState.className = `sound-state${testMode ? ' high' : zone === 4 ? ' high' : zone === 1 ? ' mid' : ''}`;
-      soundState.textContent = testMode ? '무음 출력 테스트' : zone === 4 ? 'A4 · 높은 소음' : zone === 1 ? (highPending ? 'A1 · A4 확인 중' : 'A1 · 중간 소음') : 'A0 · 정상';
-      actionState.classList.toggle('active', testMode || a4Active);
-      actionText.textContent = testMode ? '테스트 중이에요. 마이크 입력과 관계없이 출력이 켜져 있어요.' : a4Active ? `A4가 켜졌어요. 소음 사건 ${events}회 · 경고 ${warnings}회 · 벌점 ${penalties}회` : highPending ? '70 dBA 기준을 넘었어요. 3초간 유지되면 A4가 켜져요.' : zone === 1 ? '중간 소음 단계예요. A1이 켜져 있어요.' : '정상 소음 단계예요. A0이 켜져 있어요.';
-      outputText.textContent = testMode ? '테스트 · 전체 LED · 모터 작동' : zone === 4 ? 'A4 · 모터 작동' : zone === 1 ? 'A1 단계' : 'A0 단계';
+      soundState.className = `sound-state${testMode || a4Test || zone === 4 ? ' high' : zone === 1 ? ' mid' : ''}`;
+      soundState.textContent = testMode ? '무음 출력 테스트' : a4Test ? (a4TestInput ? 'A4 3초 기준 테스트' : 'A4 출력 해제 대기') : zone === 4 ? 'A4 · 높은 소음' : zone === 1 ? (highPending ? 'A1 · A4 확인 중' : 'A1 · 작은 소리') : 'A0 · 정상';
+      actionState.classList.toggle('active', testMode || a4Test || a4Active);
+      actionText.textContent = testMode ? '테스트 중이에요. 전체 LED와 모터 출력이 켜져 있어요.' : a4TestInput && !a4Active ? '마이크 입력 대신 A4 기준값을 3초간 시뮬레이션하고 있어요.' : a4Test ? 'A4가 켜졌습니다. 해제 기준을 5초간 확인한 뒤 꺼집니다.' : a4Active ? `A4가 켜졌어요. 소음 사건 ${events}회 · 경고 ${warnings}회 · 벌점 ${penalties}회` : highPending ? '마이크 원시값이 90 이상이에요. 3초간 유지되면 A4가 켜져요.' : zone === 1 ? '작은 소리도 A1에 표시해요. 소리가 멈춘 뒤 1초간 유지돼요.' : '정상 소음 단계예요. A0이 켜져 있어요.';
+      outputText.textContent = testMode ? '전체 LED · 모터 테스트' : a4TestInput && !a4Active ? 'A1 · 기준 신호 입력 중' : zone === 4 ? 'A4 · 모터 작동' : zone === 1 ? 'A1 단계' : 'A0 단계';
       const ledZones = [0, 1, 4];
       ledElements.forEach((led, index) => {
         const selected = testMode || ledZones[index] === zone;
@@ -259,7 +268,9 @@
       warningCount.textContent = warnings;
       penaltyCount.textContent = penalties;
       testButton.textContent = testMode ? '테스트 중…' : '무음 5초 테스트';
-      testButton.disabled = !connected || testMode;
+      testButton.disabled = !connected || testMode || a4Test || a4Active;
+      a4TestButton.textContent = a4TestInput ? 'A4 기준 시뮬레이션 중…' : a4Test ? 'A4 해제 대기 중…' : 'A4 3초 테스트';
+      a4TestButton.disabled = !connected || testMode || a4Test || a4Active;
     }
 
     function handleLine(line) {
@@ -296,6 +307,8 @@
         connectButton.disabled = !('serial' in navigator);
         testButton.disabled = true;
         testButton.textContent = '무음 5초 테스트';
+        a4TestButton.disabled = true;
+        a4TestButton.textContent = 'A4 3초 테스트';
         resetButton.disabled = true;
         if (port === currentPort && currentPort.readable) {
           try { await currentPort.close(); } catch { /* Port may have been unplugged. */ }
@@ -309,6 +322,7 @@
       connectButton.textContent = '연결 종료 중…';
       connectButton.disabled = true;
       testButton.disabled = true;
+      a4TestButton.disabled = true;
       resetButton.disabled = true;
       if (reader) {
         try { await reader.cancel(); } catch { /* The board may already be unplugged. */ }
@@ -331,6 +345,7 @@
         connectButton.textContent = '연결 종료';
         connectButton.disabled = false;
         testButton.disabled = false;
+        a4TestButton.disabled = false;
         resetButton.disabled = false;
         readTask = readSerial(port);
       } catch (error) {
@@ -340,6 +355,7 @@
         connectButton.disabled = false;
         connectButton.textContent = '다시 연결';
         testButton.disabled = true;
+        a4TestButton.disabled = true;
         resetButton.disabled = true;
       }
     });
@@ -361,9 +377,23 @@
     testButton.addEventListener('click', async () => {
       if (!connected) return;
       testButton.disabled = true;
+      a4TestButton.disabled = true;
       testButton.textContent = '테스트 요청 중…';
       if (!await sendSerialCommand('TEST')) {
         testButton.textContent = '요청 실패 · 다시 시도';
+        testButton.disabled = false;
+        a4TestButton.disabled = false;
+      }
+    });
+
+    a4TestButton.addEventListener('click', async () => {
+      if (!connected) return;
+      a4TestButton.disabled = true;
+      testButton.disabled = true;
+      a4TestButton.textContent = 'A4 테스트 시작 중…';
+      if (!await sendSerialCommand('A4TEST')) {
+        a4TestButton.textContent = '요청 실패 · 다시 시도';
+        a4TestButton.disabled = false;
         testButton.disabled = false;
       }
     });
@@ -379,6 +409,7 @@
       setConnection('error', 'Web Serial을 지원하지 않는 브라우저예요', 'Chrome 또는 Edge 브라우저에서 localhost 주소로 접속해 주세요.');
       connectButton.disabled = true;
       testButton.disabled = true;
+      a4TestButton.disabled = true;
       resetButton.disabled = true;
     }
   </script>
