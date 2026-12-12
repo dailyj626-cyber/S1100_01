@@ -41,6 +41,14 @@
     .test-button:hover:not(:disabled) { background:#ffe7a1; }
     .test-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
     .test-button:disabled { opacity:.55;cursor:not-allowed; }
+    .activity-row { display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;margin:0 0 15px;border:1px solid #dfe9dc;border-radius:15px;background:#f7fbf5; }
+    .activity-copy strong { display:block;font:14px 'Jua',sans-serif;font-weight:400;color:#4f6856; }
+    .activity-copy small { display:block;margin-top:3px;color:#839084;font-size:11px; }
+    .activity-actions { display:flex;gap:8px;flex:none; }
+    .activity-button { border:1px solid #d9e3d6;border-radius:11px;padding:10px 14px;background:#fff;color:#597060;font:13px 'Jua',sans-serif;cursor:pointer; }
+    .activity-button.selected { border-color:var(--green);background:var(--green);color:#fff; }
+    .activity-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
+    .activity-button:disabled { opacity:.55;cursor:not-allowed; }
     .test-actions { display:flex;gap:8px;flex:none; }
     .a4-test-button { flex:none;border:1px solid #dd9d8e;border-radius:11px;padding:10px 14px;background:#f9e7df;color:#945643;font:13px 'Jua',sans-serif;cursor:pointer; }
     .a4-test-button:hover:not(:disabled) { background:#f4d4c9; }
@@ -102,6 +110,9 @@
       .connection-text small {max-width:210px;line-height:1.5;}
       .connect-button {padding:11px 13px;font-size:13px;}
       .test-row {align-items:flex-start;flex-direction:column;}
+      .activity-row {align-items:flex-start;flex-direction:column;}
+      .activity-actions {width:100%;}
+      .activity-button {flex:1;padding:10px 8px;font-size:12px;}
       .test-actions {width:100%;}
       .test-button,.a4-test-button {flex:1;padding:10px 8px;font-size:12px;}
       .readout {padding:21px 19px 18px;}
@@ -143,6 +154,11 @@
           <span class="connection-text"><strong id="connectionTitle">Arduino 연결 전</strong><small id="connectionDetail">USB로 연결한 뒤 버튼을 눌러 포트를 선택해 주세요.</small></span>
         </div>
         <button class="connect-button" id="connectButton" type="button">Arduino 연결</button>
+      </section>
+
+      <section class="activity-row" aria-label="수업 상황 선택">
+        <span class="activity-copy"><strong>지금 수업 상황</strong><small id="activityNote">교사 발언 · A1 기준 원시값 18</small></span>
+        <span class="activity-actions"><button class="activity-button selected" id="teacherModeButton" type="button" data-mode="teacher" aria-pressed="true" disabled>교사가 말할 때</button><button class="activity-button" id="discussionModeButton" type="button" data-mode="discussion" aria-pressed="false" disabled>토론·발표</button></span>
       </section>
 
       <section class="test-row" aria-label="무음 출력 테스트">
@@ -188,7 +204,7 @@
       </section>
 
       <aside class="help">
-        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. 현재 A1은 원시값 16 이상에서 켜지고 1초간 유지됩니다. A4는 원시값 90 이상이 3초 유지될 때 켜지고, 원시값 51 이하가 5초 유지되면 꺼집니다. A3는 dBA를 직접 측정하지 않으므로 실제 소음계에 맞춰 원시값을 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
+        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. A1은 교사 발언 모드에서 원시값 18 이상, 토론·발표 모드에서 24 이상일 때 켜지고 1초간 유지됩니다. A4는 원시값 90 이상이 3초 유지될 때 켜지고, 원시값 51 이하가 5초 유지되면 꺼집니다. A3는 dBA를 직접 측정하지 않으므로 실제 소음계에 맞춰 원시값을 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
       </aside>
     </main>
 
@@ -198,6 +214,8 @@
     const connectButton = document.querySelector('#connectButton');
     const testButton = document.querySelector('#testButton');
     const a4TestButton = document.querySelector('#a4TestButton');
+    const activityButtons = [...document.querySelectorAll('.activity-button')];
+    const activityNote = document.querySelector('#activityNote');
     const resetButton = document.querySelector('#resetButton');
     const connectionDot = document.querySelector('#connectionDot');
     const connectionTitle = document.querySelector('#connectionTitle');
@@ -240,9 +258,18 @@
       const testMode = data.test === true;
       const a4Test = data.a4Test === true;
       const a4TestInput = data.a4TestInput === true;
+      const activity = Number(data.activity) === 1 ? 'discussion' : 'teacher';
+      const a1Threshold = Math.max(0, Number(data.a1Threshold) || (activity === 'discussion' ? 24 : 18));
       const events = Math.max(0, Number(data.events) || 0);
       const warnings = Math.max(0, Number(data.warnings) || 0);
       const penalties = Math.max(0, Number(data.penalties) || 0);
+      activityButtons.forEach((button) => {
+        const selected = button.dataset.mode === activity;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+        button.disabled = !connected;
+      });
+      activityNote.textContent = `${activity === 'discussion' ? '토론·발표' : '교사 발언'} · A1 기준 원시값 ${a1Threshold}`;
       soundValue.textContent = percent;
       soundMeter.style.width = `${percent}%`;
       soundMeterTrack.setAttribute('aria-valuenow', String(percent));
@@ -306,6 +333,7 @@
         connectButton.textContent = 'Arduino 연결';
         connectButton.disabled = !('serial' in navigator);
         testButton.disabled = true;
+        activityButtons.forEach((button) => { button.disabled = true; });
         testButton.textContent = '무음 5초 테스트';
         a4TestButton.disabled = true;
         a4TestButton.textContent = 'A4 3초 테스트';
@@ -322,6 +350,7 @@
       connectButton.textContent = '연결 종료 중…';
       connectButton.disabled = true;
       testButton.disabled = true;
+      activityButtons.forEach((button) => { button.disabled = true; });
       a4TestButton.disabled = true;
       resetButton.disabled = true;
       if (reader) {
@@ -346,6 +375,7 @@
         connectButton.disabled = false;
         testButton.disabled = false;
         a4TestButton.disabled = false;
+        activityButtons.forEach((button) => { button.disabled = false; });
         resetButton.disabled = false;
         readTask = readSerial(port);
       } catch (error) {
@@ -356,6 +386,7 @@
         connectButton.textContent = '다시 연결';
         testButton.disabled = true;
         a4TestButton.disabled = true;
+        activityButtons.forEach((button) => { button.disabled = true; });
         resetButton.disabled = true;
       }
     });
@@ -374,9 +405,23 @@
       }
     }
 
+    activityButtons.forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!connected) return;
+        activityButtons.forEach((item) => { item.disabled = true; });
+        activityNote.textContent = '수업 상황을 변경하고 있어요…';
+        const command = button.dataset.mode === 'discussion' ? 'DISCUSS' : 'TEACH';
+        if (!await sendSerialCommand(command)) {
+          activityNote.textContent = '변경하지 못했어요. 다시 눌러 주세요.';
+          activityButtons.forEach((item) => { item.disabled = false; });
+        }
+      });
+    });
+
     testButton.addEventListener('click', async () => {
       if (!connected) return;
       testButton.disabled = true;
+      activityButtons.forEach((button) => { button.disabled = true; });
       a4TestButton.disabled = true;
       testButton.textContent = '테스트 요청 중…';
       if (!await sendSerialCommand('TEST')) {

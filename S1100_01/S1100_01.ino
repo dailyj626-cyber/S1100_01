@@ -6,7 +6,8 @@ const byte VIBRATION_MOTOR_PIN = A2; // PROBO board motor control: A2 (PIN 16).
 // Provisional ADC equivalents, assuming 70 dBA corresponds to micPeak 90.
 // Calibrate these three raw values against a sound level meter for this sensor.
 // The analog microphone output is not an actual dBA measurement.
-const int MIC_RAW_AT_A1_START = 16;      // Provisional A1 start (~55 dBA estimate).
+const int MIC_RAW_AT_A1_TEACHER = 18;    // Slightly raised from the previous value of 16.
+const int MIC_RAW_AT_A1_DISCUSSION = 24; // Allow more room noise during discussion/presentations.
 const int MIC_RAW_AT_65_DBA = 51;
 const int MIC_RAW_AT_70_DBA = 90;
 
@@ -23,6 +24,7 @@ bool highCandidate = false;
 bool a4Active = false;
 bool quietTracking = false;
 bool a1Latched = false;
+bool discussionMode = false;
 unsigned long highStartedAt = 0;
 unsigned long quietStartedAt = 0;
 unsigned long lastA1DetectionAt = 0;
@@ -33,7 +35,7 @@ unsigned long testStartedAt = 0;
 bool a4TestRequested = false;
 bool a4TestSession = false;
 unsigned long a4TestStartedAt = 0;
-char commandBuffer[8];
+char commandBuffer[12];
 byte commandLength = 0;
 
 uint16_t soundEvents = 0;
@@ -86,6 +88,10 @@ void readSerialCommands() {
         soundEvents = 0;
         warnings = 0;
         penalties = 0;
+      } else if (strcmp(commandBuffer, "TEACH") == 0) {
+        discussionMode = false;
+      } else if (strcmp(commandBuffer, "DISCUSS") == 0) {
+        discussionMode = true;
       }
       commandLength = 0;
     } else if (commandLength < sizeof(commandBuffer) - 1) {
@@ -104,6 +110,10 @@ void reportStatus(int micPeak, byte zone, bool highPending, bool testMode, bool 
   Serial.print(micPercent);
   Serial.print(F(",\"zone\":"));
   Serial.print(zone);
+  Serial.print(F(",\"activity\":"));
+  Serial.print(discussionMode ? 1 : 0);
+  Serial.print(F(",\"a1Threshold\":"));
+  Serial.print(discussionMode ? MIC_RAW_AT_A1_DISCUSSION : MIC_RAW_AT_A1_TEACHER);
   Serial.print(F(",\"highPending\":"));
   Serial.print(highPending ? F("true") : F("false"));
   Serial.print(F(",\"a4\":"));
@@ -149,7 +159,8 @@ void loop() {
   if (a4TestRequested && !a4TestInput) a4TestRequested = false;
   const int decisionPeak = a4TestInput ? MIC_RAW_AT_70_DBA : micPeak;
 
-  if (decisionPeak >= MIC_RAW_AT_A1_START) {
+  const int a1Threshold = discussionMode ? MIC_RAW_AT_A1_DISCUSSION : MIC_RAW_AT_A1_TEACHER;
+  if (decisionPeak >= a1Threshold) {
     a1Latched = true;
     lastA1DetectionAt = now;
   } else if (a1Latched && now - lastA1DetectionAt >= A1_VISIBLE_HOLD_MS) {
