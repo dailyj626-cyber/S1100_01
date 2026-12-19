@@ -7,9 +7,9 @@
   <title>소리 측정 | 교실 소음 좀 줄이자</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
-    :root { --ink:#243b37; --muted:#6e8077; --green:#3c8069; --green-dark:#28634f; --cream:#f6f8ef; --mint:#e4f0e3; --line:#e5e9dc; --yellow:#f4c85d; --red:#d47d68; }
+    :root { --ink:#243b37; --muted:#6e8077; --green:#3c8069; --green-dark:#28634f; --cream:#f5f7ef; --mint:#e4f0e3; --line:#e3e9df; --yellow:#f4c85d; --red:#d47d68; --card-shadow:0 12px 32px rgba(51,83,65,.07); }
     * { box-sizing:border-box; }
-    body { margin:0; min-width:320px; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 80% 8%,rgba(218,239,222,.7),transparent 32%),var(--cream); font-family:'Gowun Dodum','Malgun Gothic',sans-serif; }
+    body { margin:0; min-width:320px; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 88% 7%,rgba(218,239,222,.78),transparent 29%),radial-gradient(ellipse at 2% 76%,rgba(255,238,204,.34),transparent 27%),var(--cream); font-family:'Gowun Dodum','Malgun Gothic',sans-serif; }
     a { color:inherit; }
     .page { width:min(1060px,calc(100% - 48px)); margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
     header { height:82px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(106,132,111,.14); }
@@ -18,15 +18,19 @@
     .brand-mark svg { width:21px;height:21px; }
     .back { color:#64776d;text-decoration:none;font-size:13px; }
     .back:hover { color:var(--green-dark); }
-    main { width:min(760px,100%); margin:0 auto; padding:40px 0 48px; flex:1; }
-    .intro { text-align:center; margin-bottom:25px; }
-    .eyebrow { color:var(--green);font-size:13px;font-weight:bold;letter-spacing:.04em; }
-    h1 { margin:9px 0 8px;font:clamp(31px,5vw,43px)/1.2 'Jua',sans-serif;letter-spacing:-.045em; }
-    .subtitle { color:var(--muted);font-size:14px;line-height:1.7;margin:0; }
-    .connection { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:17px;margin-bottom:15px; }
+    main { width:min(820px,100%); margin:0 auto; padding:34px 0 48px; flex:1; }
+    .intro { position:relative;display:flex;align-items:center;justify-content:space-between;min-height:146px;margin-bottom:21px;padding:14px 10px; }
+    .intro-copy { position:relative;z-index:1; }
+    .eyebrow { display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #d8e8d7;border-radius:999px;background:rgba(255,255,255,.72);color:var(--green);font-size:12px;font-weight:bold;letter-spacing:.02em; }
+    .eyebrow::before { content:'';width:7px;height:7px;border-radius:50%;background:#7bad81;box-shadow:0 0 0 3px #e8f2e5; }
+    h1 { margin:12px 0 7px;font:clamp(32px,5vw,45px)/1.15 'Jua',sans-serif;letter-spacing:-.045em; }
+    .subtitle { max-width:490px;color:var(--muted);font-size:14px;line-height:1.7;margin:0; }
+    .sound-illustration { width:128px;height:128px;flex:none;display:grid;place-items:center;margin-right:22px;border:1px solid rgba(185,215,183,.7);border-radius:42px;background:linear-gradient(145deg,#e6f1e4,#f5f5df);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(75,126,89,.08);transform:rotate(5deg); }
+    .sound-illustration svg { width:64px;height:64px;color:var(--green);transform:rotate(-5deg); }
+    .connection { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:19px;margin-bottom:13px;box-shadow:0 5px 18px rgba(51,83,65,.035); }
     .connection-copy { display:flex;align-items:center;gap:12px;min-width:0; }
     .connection-dot { width:10px;height:10px;flex:none;border-radius:50%;background:#c4cbc4;box-shadow:0 0 0 4px #eff1eb; }
-    .connection-dot.connected { background:#69a879;box-shadow:0 0 0 4px #e6f2e7; }
+    .connection-dot.connected { background:#69a879;box-shadow:0 0 0 4px #e6f2e7;animation:connection-pulse 2s infinite; }
     .connection-dot.error { background:var(--red);box-shadow:0 0 0 4px #f8e9e4; }
     .connection-text strong { display:block;font:15px 'Jua',sans-serif;font-weight:400; }
     .connection-text small { display:block;color:#8a978f;font-size:11px;margin-top:3px; }
@@ -34,19 +38,20 @@
     .connect-button:hover:not(:disabled) { background:var(--green-dark);transform:translateY(-1px); }
     .connect-button:focus-visible { outline:3px solid var(--yellow);outline-offset:3px; }
     .connect-button:disabled { opacity:.55;cursor:not-allowed; }
-    .test-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;margin:0 0 15px;border:1px solid #eee4c8;border-radius:15px;background:#fffaf0; }
+    .test-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;margin:15px 0;border:1px solid #eee4c8;border-radius:16px;background:rgba(255,250,240,.82); }
     .test-copy strong { display:block;font:14px 'Jua',sans-serif;font-weight:400;color:#5e5948; }
     .test-copy small { display:block;margin-top:3px;color:#8c8370;font-size:11px; }
     .test-button { flex:none;border:1px solid #e8d394;border-radius:11px;padding:10px 14px;background:#fff1c9;color:#765d22;font:13px 'Jua',sans-serif;cursor:pointer; }
     .test-button:hover:not(:disabled) { background:#ffe7a1; }
     .test-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
     .test-button:disabled { opacity:.55;cursor:not-allowed; }
-    .activity-row { display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;margin:0 0 15px;border:1px solid #dfe9dc;border-radius:15px;background:#f7fbf5; }
-    .activity-copy strong { display:block;font:14px 'Jua',sans-serif;font-weight:400;color:#4f6856; }
-    .activity-copy small { display:block;margin-top:3px;color:#839084;font-size:11px; }
-    .activity-actions { display:flex;gap:8px;flex:none; }
-    .activity-button { border:1px solid #d9e3d6;border-radius:11px;padding:10px 14px;background:#fff;color:#597060;font:13px 'Jua',sans-serif;cursor:pointer; }
-    .activity-button.selected { border-color:var(--green);background:var(--green);color:#fff; }
+    .activity-row { display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;margin:0 0 15px;border:1px solid #dfe9dc;border-radius:18px;background:linear-gradient(105deg,rgba(234,244,231,.9),rgba(255,255,255,.88));box-shadow:0 5px 18px rgba(51,83,65,.035); }
+    .activity-copy strong { display:block;font:15px 'Jua',sans-serif;font-weight:400;color:#405d48; }
+    .activity-copy small { display:block;margin-top:4px;color:#76877a;font-size:11px; }
+    .activity-actions { display:flex;gap:8px;flex:none;padding:4px;border:1px solid #e4e9df;border-radius:14px;background:rgba(255,255,255,.68); }
+    .activity-button { min-width:132px;border:1px solid transparent;border-radius:11px;padding:11px 14px;background:transparent;color:#597060;font:13px 'Jua',sans-serif;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s,transform .16s; }
+    .activity-button:hover:not(:disabled):not(.selected) { background:#fff;color:var(--green-dark); }
+    .activity-button.selected { border-color:#316d57;background:var(--green);color:#fff;box-shadow:0 4px 11px rgba(44,106,79,.2); }
     .activity-button:focus-visible { outline:3px solid var(--yellow);outline-offset:2px; }
     .activity-button:disabled { opacity:.55;cursor:not-allowed; }
     .test-actions { display:flex;gap:8px;flex:none; }
@@ -54,42 +59,46 @@
     .a4-test-button:hover:not(:disabled) { background:#f4d4c9; }
     .a4-test-button:focus-visible { outline:3px solid var(--red);outline-offset:2px; }
     .a4-test-button:disabled { opacity:.55;cursor:not-allowed; }
-    .readout { position:relative;overflow:hidden;padding:25px 28px 22px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(51,83,65,.06); }
-    .readout::after { content:'';position:absolute;width:210px;height:210px;right:-91px;top:-112px;border-radius:50%;background:#eef5e9; }
+    .readout { position:relative;overflow:hidden;padding:27px 30px 24px;border-radius:24px;background:linear-gradient(130deg,#fff 0%,#fff 66%,#f5f9ef 100%);border:1px solid #e1e8dc;box-shadow:var(--card-shadow); }
+    .readout::after { content:'';position:absolute;width:240px;height:240px;right:-104px;top:-127px;border-radius:50%;background:radial-gradient(circle at center,#eaf4e6 0 45%,rgba(234,244,230,.4) 46% 65%,transparent 66%); }
     .readout-top { display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1; }
     .readout-label { color:#708178;font-size:13px; }
-    .sound-value { margin-top:7px;font:58px/.98 'Jua',sans-serif;letter-spacing:-.04em;color:var(--ink); }
+    .sound-value { margin-top:8px;font:clamp(62px,9vw,78px)/.95 'Jua',sans-serif;letter-spacing:-.055em;color:var(--ink); }
     .sound-value small { font:15px 'Gowun Dodum',sans-serif;color:#819087;letter-spacing:0; }
-    .sound-state { border-radius:999px;padding:7px 11px;background:#edf4e9;color:#568266;font-size:12px;white-space:nowrap; }
+    .sound-state { border:1px solid #dbe9d7;border-radius:999px;padding:8px 13px;background:#edf4e9;color:#568266;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(65,104,72,.04); }
     .sound-state.mid { background:#fff2d4;color:#9a741f; }
     .sound-state.high { background:#f9e7df;color:#a85540; }
-    .meter-wrap { margin-top:25px; }
-    .meter { height:13px;position:relative;border-radius:999px;background:linear-gradient(90deg,#d8e9d2 0%,#e9e4bd 58%,#efc39e 100%); }
-    .meter-fill { width:0;height:100%;border-radius:inherit;background:rgba(54,112,81,.54);transition:width .18s ease; }
-    .meter-marker { position:absolute;left:22.5%;top:-6px;width:2px;height:25px;background:#a47622;border-radius:3px; }
-    .meter-legend { display:flex;justify-content:space-between;align-items:center;color:#8c9991;font-size:10px;margin-top:8px; }
-    .threshold-key { color:#9a741f; }
-    .action-state { display:flex;align-items:center;gap:10px;padding:14px 16px;margin-top:15px;border-radius:14px;background:#f1f5ed;color:#58735f;font-size:13px; }
-    .action-state.active { background:#fff0e7;color:#9d5946; }
+    .meter-wrap { margin-top:29px; }
+    .meter { height:15px;position:relative;border-radius:999px;background:linear-gradient(90deg,#cfe6c9 0%,#dce8bb 45%,#f4daa0 70%,#efc39e 100%);box-shadow:inset 0 1px 3px rgba(53,82,55,.12); }
+    .meter-fill { width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(48,126,82,.75),rgba(201,148,55,.78),rgba(193,92,68,.8));transition:width .18s ease; }
+    .meter-marker { position:absolute;left:22.5%;top:-7px;width:3px;height:29px;background:#fff;border:1px solid #a47622;border-radius:3px;box-shadow:0 1px 4px rgba(60,65,40,.2); }
+    .meter-legend { display:flex;justify-content:space-between;align-items:center;color:#8c9991;font-size:10px;margin-top:10px; }
+    .threshold-key { padding:4px 8px;border-radius:99px;background:#fff6df;color:#927224; }
+    .action-state { display:flex;align-items:center;gap:13px;padding:15px 17px;margin-top:13px;border:1px solid #e1e9dc;border-radius:17px;background:rgba(255,255,255,.78);color:#58735f;font-size:13px;box-shadow:0 4px 14px rgba(51,83,65,.035); }
+    .action-state.active { border-color:#f1d7c8;background:#fff5ef;color:#9d5946; }
     .action-icon { width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.75); }
     .action-icon svg { width:17px;height:17px; }
-    .outputs { display:flex;align-items:center;gap:7px;margin-left:auto;white-space:nowrap;color:#87948c;font-size:11px; }
-    .leds { display:flex;gap:4px; }
-    .led { width:9px;height:9px;border-radius:50%;background:#d2d8ce; }
-    .led.on { background:#73aa7c;box-shadow:0 0 7px rgba(115,170,124,.5); }
-    .led.mid { background:#efbd52;box-shadow:0 0 7px rgba(239,189,82,.55); }
-    .led.high { background:#d47d68;box-shadow:0 0 7px rgba(212,125,104,.55); }
-    .score-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:15px; }
-    .score-card { padding:15px 17px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:15px; }
-    .score-label { color:#77867d;font-size:11px; }
-    .score-value { margin-top:5px;font:28px 'Jua',sans-serif;color:var(--ink); }
-    .score-note { color:#8d9991;font-size:10px; }
+    .outputs { display:flex;align-items:center;gap:9px;margin-left:auto;white-space:nowrap;color:#87948c;font-size:11px; }
+    .leds { display:flex;gap:7px; }
+    .led-item { display:flex;flex-direction:column;align-items:center;gap:3px;color:#87948c;font-size:8px;line-height:1; }
+    .led { width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#d2d8ce;box-shadow:0 0 0 1px #d9dfd5; }
+    .led.on { background:#73aa7c;box-shadow:0 0 0 1px #a9c8a8,0 0 9px rgba(115,170,124,.58); }
+    .led.mid { background:#efbd52;box-shadow:0 0 0 1px #e3cd90,0 0 9px rgba(239,189,82,.65); }
+    .led.high { background:#d47d68;box-shadow:0 0 0 1px #e2b5a7,0 0 9px rgba(212,125,104,.65); }
+    .score-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px; }
+    .score-card { position:relative;overflow:hidden;padding:16px 18px;background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px rgba(51,83,65,.035); }
+    .score-card::after { content:'';position:absolute;width:50px;height:50px;right:-16px;bottom:-21px;border-radius:50%;background:#eff5eb; }
+    .score-card:nth-child(2)::after { background:#fff3d8; }
+    .score-card:nth-child(3)::after { background:#f9e9e2; }
+    .score-label { position:relative;z-index:1;color:#77867d;font-size:11px; }
+    .score-value { position:relative;z-index:1;margin-top:5px;font:32px 'Jua',sans-serif;color:var(--ink); }
+    .score-note { position:relative;z-index:1;color:#8d9991;font-size:10px; }
     .score-tools { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;color:#849087;font-size:10px; }
     .reset-button { border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:#6d7d73;font:12px 'Jua',sans-serif;cursor:pointer; }
     .reset-button:hover:not(:disabled) { background:#f2f5ed; }
     .reset-button:disabled { opacity:.5;cursor:not-allowed; }
     .sensor-grid { display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px; }
-    .sensor-card { padding:17px 18px 15px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:16px; }
+    .sensor-card { padding:17px 18px 15px;background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px rgba(51,83,65,.03); }
     .sensor-head { display:flex;justify-content:space-between;align-items:center;gap:8px; }
     .sensor-name { font:15px 'Jua',sans-serif;font-weight:400; }
     .pin { color:#839188;font-size:10px;padding:4px 8px;background:#f1f3eb;border-radius:99px; }
@@ -97,14 +106,23 @@
     .sensor-value small { font:11px 'Gowun Dodum',sans-serif;color:#87948c; }
     .sensor-meter {height:5px;border-radius:99px;background:#edf0e8;overflow:hidden;}
     .sensor-meter span {display:block;width:0;height:100%;border-radius:inherit;background:#84ad85;transition:width .16s;}
-    .help { padding:14px 16px;margin-top:15px;border:1px solid #e7eadd;border-radius:14px;color:#78877e;font-size:11px;line-height:1.75;background:rgba(255,255,255,.43); }
-    .help strong { color:#52695a; }
+    .help { margin-top:15px;border:1px solid #e3e9df;border-radius:15px;color:#78877e;font-size:11px;line-height:1.75;background:rgba(255,255,255,.48); }
+    .help summary { padding:13px 16px;color:#52695a;font:13px 'Jua',sans-serif;cursor:pointer;list-style:none; }
+    .help summary::-webkit-details-marker { display:none; }
+    .help summary::after { content:'＋';float:right;color:#718677; }
+    .help[open] summary::after { content:'−'; }
+    .help-copy { padding:0 16px 14px; }
+    .help-copy strong { color:#52695a; }
+    @keyframes connection-pulse { 50% { box-shadow:0 0 0 6px rgba(230,242,231,.55); } }
     footer { display:flex;justify-content:space-between;gap:12px;padding:17px 0 22px;border-top:1px solid rgba(106,132,111,.14);color:#91a097;font-size:11px; }
     @media(max-width:600px) {
       .page { width:calc(100% - 32px); }
       header { height:68px; }
       .brand {font-size:16px;}
-      main {padding-top:30px;}
+      main {padding-top:25px;}
+      .intro {min-height:125px;margin-bottom:15px;padding:10px 3px;}
+      .sound-illustration {width:92px;height:92px;margin-right:6px;border-radius:31px;}
+      .sound-illustration svg {width:48px;height:48px;}
       .connection {align-items:flex-start;padding:14px;}
       .connection-copy {gap:9px;}
       .connection-text small {max-width:210px;line-height:1.5;}
@@ -113,10 +131,11 @@
       .activity-row {align-items:flex-start;flex-direction:column;}
       .activity-actions {width:100%;}
       .activity-button {flex:1;padding:10px 8px;font-size:12px;}
+      .activity-actions {gap:4px;}
       .test-actions {width:100%;}
       .test-button,.a4-test-button {flex:1;padding:10px 8px;font-size:12px;}
       .readout {padding:21px 19px 18px;}
-      .sound-value {font-size:52px;}
+      .sound-value {font-size:58px;}
       .score-grid {gap:7px;}
       .score-card {padding:12px 10px;}
       .score-value {font-size:24px;}
@@ -124,7 +143,7 @@
       .sensor-grid {gap:9px;}
       .sensor-card {padding:14px 12px;}
       .sensor-name {font-size:13px;}
-      .outputs {font-size:10px;gap:5px;}
+      .outputs {font-size:10px;gap:6px;}
       footer {font-size:10px;}
     }
     @media(max-width:390px) { .sensor-grid {grid-template-columns:1fr;} .outputs {margin-left:0;} .action-state {flex-wrap:wrap;} }
@@ -143,9 +162,12 @@
 
     <main>
       <section class="intro">
-        <div class="eyebrow">우리 반 소리 지킴이</div>
-        <h1>교실 소리를 살펴봐요</h1>
-        <p class="subtitle">Arduino 센서를 연결하면 실시간 측정값과 알림 장치 상태가 보여요.</p>
+        <div class="intro-copy">
+          <div class="eyebrow">우리 반 소리 지킴이</div>
+          <h1>교실 소리를 살펴봐요</h1>
+          <p class="subtitle">지금 수업에 맞춰 소리를 듣고, 교실의 신호등을 확인해요.</p>
+        </div>
+        <div class="sound-illustration" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="25" fill="white" fill-opacity=".72"/><path d="M20 29v6c0 1.1.9 2 2 2h5l7 6V21l-7 6h-5c-1.1 0-2 .9-2 2Z" fill="currentColor"/><path d="M39 26c4 3.3 4 8.7 0 12m5-17c7 6 7 16 0 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
       </section>
 
       <section class="connection" aria-label="Arduino 연결">
@@ -159,11 +181,6 @@
       <section class="activity-row" aria-label="수업 상황 선택">
         <span class="activity-copy"><strong>지금 수업 상황</strong><small id="activityNote">교사 발언 · A1 기준 원시값 18</small></span>
         <span class="activity-actions"><button class="activity-button selected" id="teacherModeButton" type="button" data-mode="teacher" aria-pressed="true" disabled>교사가 말할 때</button><button class="activity-button" id="discussionModeButton" type="button" data-mode="discussion" aria-pressed="false" disabled>토론·발표</button></span>
-      </section>
-
-      <section class="test-row" aria-label="무음 출력 테스트">
-        <span class="test-copy"><strong>센서 소리 없이 출력 확인</strong><small>A4 기준은 3초 시뮬레이션, 해제에는 조용한 상태 5초가 필요해요.</small></span>
-        <span class="test-actions"><button class="a4-test-button" id="a4TestButton" type="button" disabled>A4 3초 테스트</button><button class="test-button" id="testButton" type="button" disabled>전체 출력 5초</button></span>
       </section>
 
       <section class="readout" aria-label="마이크 소리 측정">
@@ -180,7 +197,7 @@
       <section class="action-state" id="actionState" aria-live="polite">
         <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5V10.7c0-.9 1.1-1.4 1.8-.7l2.5 2.1h2.1c.6 0 1.1.5 1.1 1.1V15c0 .6-.5 1.1-1.1 1.1H8.3l-2.5 2.4c-.7.7-1.8.2-1.8-.7v-4.3Z" fill="currentColor"/><path d="M15 10c1.4 1.1 1.4 2.9 0 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span id="actionText">센서 데이터가 들어오면 소리와 출력 상태를 표시해요.</span>
-        <span class="outputs"><span class="leds" aria-label="LED 세 개"><i class="led"></i><i class="led"></i><i class="led"></i></span><span id="outputText">LED · 모터 대기</span></span>
+        <span class="outputs"><span class="leds" aria-label="LED 상태"><span class="led-item"><i class="led"></i><small>A0</small></span><span class="led-item"><i class="led"></i><small>A1</small></span><span class="led-item"><i class="led"></i><small>A4</small></span></span><span id="outputText">LED · 모터 대기</span></span>
       </section>
 
       <section class="score-grid" aria-label="소음 사건 및 벌점 기록">
@@ -203,9 +220,15 @@
         </article>
       </section>
 
-      <aside class="help">
-        <strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. A1은 교사 발언 모드에서 원시값 18 이상, 토론·발표 모드에서 24 이상일 때 켜지고 1초간 유지됩니다. A4는 원시값 90 이상이 3초 유지될 때 켜지고, 원시값 51 이하가 5초 유지되면 꺼집니다. A3는 dBA를 직접 측정하지 않으므로 실제 소음계에 맞춰 원시값을 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.
-      </aside>
+      <section class="test-row" aria-label="무음 출력 테스트">
+        <span class="test-copy"><strong>센서 소리 없이 출력 확인</strong><small>A4는 3초간 시뮬레이션합니다. 테스트 해제에는 조용한 상태 5초가 필요해요.</small></span>
+        <span class="test-actions"><button class="a4-test-button" id="a4TestButton" type="button" disabled>A4 3초 테스트</button><button class="test-button" id="testButton" type="button" disabled>전체 출력 5초</button></span>
+      </section>
+
+      <details class="help">
+        <summary>연결 방법과 소리 기준</summary>
+        <div class="help-copy"><strong>연결 방법</strong> Chrome 또는 Edge에서 PROBO Arduino 보드를 USB로 연결하고 <strong>Arduino 연결</strong>을 눌러 보드를 선택하세요. Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫아 주세요. 세 LED는 A0·A1·A4, 마이크는 A3, 진동 모터 제어는 A2입니다. A1은 교사 발언 모드에서 원시값 18 이상, 토론·발표 모드에서 24 이상일 때 켜지고 1초간 유지됩니다. A4는 원시값 90 이상이 3초 유지될 때 켜지고, 원시값 51 이하가 5초 유지되면 꺼집니다. A3는 dBA를 직접 측정하지 않으므로 실제 소음계에 맞춰 원시값을 보정해야 합니다. 점수 기록은 보드가 켜져 있는 동안 유지되며 재시작하면 초기화됩니다.</div>
+      </details>
     </main>
 
     <footer><span>소리 크기는 센서의 상대값으로 표시됩니다.</span><span>LISTEN · NOTICE · CARE</span></footer>
