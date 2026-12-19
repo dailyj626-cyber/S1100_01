@@ -105,23 +105,28 @@
     .micro-note { margin: 15px 0 0 3px; color: #87948b; font-size: 12px; }
     .visual { width: 100%; max-width: 590px; justify-self: end; position: relative; }
     .visual::before {
-      content: ''; position: absolute; width: 76%; aspect-ratio: 1; border-radius: 50%;
-      top: 8%; left: 12%; background: #e6f0df;
+      content: ''; position: absolute; width: 82%; aspect-ratio: 1; border-radius: 48% 52% 58% 42% / 48% 43% 57% 52%;
+      top: 7%; left: 9%; background: radial-gradient(circle at 45% 38%,#f5f5df 0 13%,#eaf2df 49%,#e2eee0 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.68),0 26px 58px rgba(88,126,87,.08);
+      transform: rotate(-5deg);
     }
-    .scene { display: block; width: 100%; height: auto; position: relative; filter: drop-shadow(0 16px 20px rgba(51,83,65,.07)); }
+    .visual::after { content: '';position:absolute;z-index:0;left:19%;top:1%;width:62%;height:85%;border:1px dashed rgba(103,151,111,.2);border-radius:48% 52% 47% 53% / 53% 45% 55% 47%;transform:rotate(9deg);pointer-events:none; }
+    .scene { display: block; width: 100%; height: auto; position: relative; z-index:1; filter: drop-shadow(0 18px 22px rgba(51,83,65,.1)); }
     .sound-card {
       position: absolute; left: 1%; bottom: 10%; display: flex; align-items: center; gap: 12px;
       padding: 12px 16px; background: rgba(255,255,255,.91); border: 1px solid rgba(225,232,217,.9);
-      border-radius: 15px; box-shadow: 0 9px 26px rgba(56,80,63,.08); transform: rotate(-3deg);
+      border-radius: 16px; box-shadow: 0 10px 28px rgba(56,80,63,.1); transform: rotate(-3deg); animation: card-float 5s ease-in-out infinite;
     }
-    .sound-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: #fff3d1; color: #a97a19; }
+    .sound-icon { display: grid; place-items: center; width: 38px; height: 38px; border:1px solid #f2e4b9;border-radius: 12px; background: linear-gradient(145deg,#fff7dd,#ffedbf); color: #a97a19; }
     .sound-icon svg { width: 19px; height: 19px; }
     .sound-text { display: grid; gap: 2px; }
     .sound-text strong { font-family: 'Jua', sans-serif; font-size: 13px; font-weight: 400; }
     .sound-text small { color: #89958d; font-size: 10px; }
-    .sparkle { position: absolute; color: #e3b846; font-size: 24px; }
+    .sparkle { position: absolute; z-index:2;color: #e3b846; font-size: 24px; animation: sparkle-drift 4s ease-in-out infinite; }
     .sparkle.one { top: 12%; right: 8%; }
     .sparkle.two { top: 34%; left: 2%; font-size: 16px; color: #80aa85; }
+    @keyframes card-float { 0%,100% { translate:0 0; } 50% { translate:0 -5px; } }
+    @keyframes sparkle-drift { 0%,100% { opacity:.72;transform:translateY(0) rotate(0deg) scale(.96); } 50% { opacity:1;transform:translateY(-5px) rotate(12deg) scale(1.08); } }
     footer {
       display: flex; align-items: center; justify-content: space-between; padding: 18px 0 25px;
       border-top: 1px solid rgba(106,132,111,.14); color: #91a097; font-size: 12px;
@@ -150,7 +155,7 @@
       .class-label { gap: 6px; font-size: 10px; }
       footer { align-items: flex-start; gap: 8px; flex-direction: column; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
@@ -177,18 +182,26 @@
       <div class="visual" aria-hidden="true">
         <span class="sparkle one">✳</span><span class="sparkle two">✦</span>
         <svg class="scene" viewBox="0 0 600 490" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky-gradient" x1="198" y1="91" x2="198" y2="208" gradientUnits="userSpaceOnUse"><stop stop-color="#D8EEF0"/><stop offset="1" stop-color="#E5F1DC"/></linearGradient>
+            <radialGradient id="sun-gradient" cx="0" cy="0" r="1" gradientTransform="translate(153 123) rotate(90) scale(22)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE89C"/><stop offset="1" stop-color="#F6D579"/></radialGradient>
+            <linearGradient id="board-gradient" x1="388" y1="111" x2="388" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFCF2"/><stop offset="1" stop-color="#F2F6E9"/></linearGradient>
+            <linearGradient id="rug-gradient" x1="307" y1="352" x2="307" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#EDF2E2"/><stop offset="1" stop-color="#E1EAD7"/></linearGradient>
+          </defs>
           <!-- classroom window and wall -->
           <rect x="88" y="58" width="424" height="330" rx="32" fill="#FDFCF5" stroke="#E9EBDD" stroke-width="2"/>
-          <rect x="123" y="91" width="150" height="117" rx="12" fill="#DCEFE5"/>
+          <rect x="123" y="91" width="150" height="117" rx="12" fill="url(#sky-gradient)"/>
+          <path d="M137 121c7-9 21-9 28 0 7-7 19-6 23 3h-57c1-2 3-3 6-3Z" fill="#FFFDF4" fill-opacity=".82"/>
           <path d="M198 92v115M124 149h147" stroke="#F9F8ED" stroke-width="8"/>
-          <circle cx="153" cy="123" r="12" fill="#F6D579"/>
+          <circle cx="153" cy="123" r="22" fill="#F6D579" fill-opacity=".18"/>
+          <circle cx="153" cy="123" r="12" fill="url(#sun-gradient)"/>
           <path d="M134 190c12-23 24-27 36-1 12-31 26-38 43-1 13-26 28-32 45 1" fill="#8BB68F"/>
           <rect x="299" y="92" width="177" height="117" rx="12" fill="#F2E6C9"/>
-          <rect x="318" y="111" width="139" height="79" rx="5" fill="#FFFFFA"/>
+          <rect x="318" y="111" width="139" height="79" rx="5" fill="url(#board-gradient)"/>
           <path d="M340 134h81M340 151h56M340 168h74" stroke="#CEDBCB" stroke-width="5" stroke-linecap="round"/>
           <path d="M329 222c23-16 41-16 63 0 22-16 42-16 65 0 22-16 39-16 62 0" stroke="#B7CFB1" stroke-width="3" stroke-linecap="round"/>
           <!-- rug -->
-          <ellipse cx="307" cy="391" rx="190" ry="39" fill="#E7EEDB"/>
+          <ellipse cx="307" cy="391" rx="190" ry="39" fill="url(#rug-gradient)"/>
           <ellipse cx="307" cy="391" rx="150" ry="26" stroke="#D2DFCD" stroke-width="2" stroke-dasharray="5 8"/>
           <!-- desk in back -->
           <path d="M362 260h112l-12 12H350l12-12Z" fill="#D5A76E"/>
@@ -217,7 +230,7 @@
           <path d="M365 288h1M389 288h1" stroke="#4E443F" stroke-width="4" stroke-linecap="round"/>
           <path d="M370 302c4 3 9 3 13 0" stroke="#A8534D" stroke-width="3" stroke-linecap="round"/>
           <!-- soft sound waves and leaves -->
-          <path d="M260 254c8-10 8-20 0-30M274 260c13-17 13-34 0-51M288 265c17-23 17-47 0-70" stroke="#83AF8C" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          <path d="M260 254c8-10 8-20 0-30M274 260c13-17 13-34 0-51M288 265c17-23 17-47 0-70" stroke="#83AF8C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" opacity=".8"/>
           <path d="M267 218c-1-12 6-19 18-21 1 12-5 19-18 21Z" fill="#91B88F"/>
           <path d="M274 229c1-10-4-16-14-18-1 10 4 16 14 18Z" fill="#BDD39F"/>
           <!-- plant -->
